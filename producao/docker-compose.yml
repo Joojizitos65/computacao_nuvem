@@ -1,0 +1,66 @@
+name: radar-prod
+
+x-padrao: &padrao
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  # Unico ponto de entrada: so ele publica porta no host.
+  proxy:
+    <<: *padrao
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    container_name: radar-prod-proxy
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${PORTA_PUBLICA:-8080}:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [public-net, app-net]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/proxy-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    mem_limit: 64m
+    cpus: 0.25
+
+  # Radar ENEM (Streamlit): sem porta no host, sem saida para a internet, dados somente leitura.
+  app:
+    <<: *padrao
+    build:
+      context: ..
+      dockerfile: producao/Dockerfile.radar
+    image: radar-enem-app:${APP_VERSION:-v5}
+    container_name: radar-prod-app
+    expose: ["8501"]
+    environment:
+      # 1 = usa a camada analytics (melhoria do item 11); 0 = calculo original
+      - RADAR_ANALYTICS=${RADAR_ANALYTICS:-1}
+    volumes:
+      - dados:/app/dados:ro
+    networks: [app-net]
+    mem_limit: 1280m
+    cpus: 1.5
+
+volumes:
+  # Preenchido por producao/dados.py (apenas camada analytics, INSE e dicionario)
+  dados:
+    name: radar-prod-dados
+
+networks:
+  public-net:
+    driver: bridge
+  app-net:
+    driver: bridge
+    internal: true

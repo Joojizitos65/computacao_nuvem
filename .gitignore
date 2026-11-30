@@ -10,3 +10,6 @@ __pycache__/
 
 # Estado do exercicio de caos
 .caos_estado.json
+
+# Pacote de dados gerado (backup local; nao versionar)
+producao/pacote/

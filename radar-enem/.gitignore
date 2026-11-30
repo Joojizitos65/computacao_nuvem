@@ -1,0 +1,14 @@
+*.pem
+*.json
+!skills/**/*.json
+*/__pycache__
+__pycache__
+.venv
+
+#pastas de dados
+dump
+ZIPs
+dados
+
+#saída regenerável do graphify (graph.html, GRAPH_REPORT.md, graph.json...)
+graphify-out/

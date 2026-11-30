@@ -1,0 +1,9 @@
+# Dependencias de execucao do app, nas versoes testadas em 30/11/2026
+certifi==2026.11.20
+requests==2.34.2
+polars==1.44.2
+fastexcel==0.21.0
+streamlit==1.67.0
+altair==6.3.0
+pandas==3.1.2
+pyarrow==26.0.1
