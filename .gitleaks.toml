@@ -1,0 +1,13 @@
+title = "Radar ENEM"
+
+# Mantem todas as regras padrao do gitleaks
+[extend]
+useDefault = true
+
+# As regras padrao podem ignorar chaves de exemplo (terminadas em EXAMPLE).
+# Esta regra bloqueia qualquer texto no formato de Access Key ID da AWS.
+[[rules]]
+id = "radar-aws-access-key-id"
+description = "Texto no formato de Access Key ID da AWS"
+regex = '''AKIA[0-9A-Z]{16}'''
+keywords = ["akia"]

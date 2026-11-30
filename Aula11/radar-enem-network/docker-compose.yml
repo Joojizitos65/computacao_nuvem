@@ -18,7 +18,7 @@ services:
     container_name: radar-db
     environment:
       POSTGRES_USER: radar_admin
-      POSTGRES_PASSWORD: enem_secret_2026
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina no .env}
       POSTGRES_DB: radarenem
     networks:
       backend-net:

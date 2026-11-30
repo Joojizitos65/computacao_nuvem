@@ -1,0 +1,15 @@
+#!/bin/sh
+# Bloqueia commits com segredos. Ative com: git config core.hooksPath .githooks
+if command -v gitleaks >/dev/null 2>&1; then
+    exec gitleaks protect --staged --redact --verbose
+fi
+
+if command -v docker >/dev/null 2>&1; then
+    RAIZ=$(git rev-parse --show-toplevel)
+    export MSYS_NO_PATHCONV=1
+    exec docker run --rm -v "$RAIZ:/repo" zricethezav/gitleaks:latest \
+        protect --staged --source=/repo --redact --verbose
+fi
+
+echo "pre-commit: nem gitleaks nem docker disponiveis. Commit bloqueado." >&2
+exit 1

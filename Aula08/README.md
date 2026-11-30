@@ -57,7 +57,7 @@ Materializa a arquitetura proposta: dados estruturados no **PostgreSQL**, arquiv
 exportados no **MinIO** (object storage S3-compatible) e cache no **Redis**.
 
 ```bash
-cp .env.example .env          # ajuste as credenciais se quiser
+cp .env.example .env          # preencha as credenciais (obrigatorio)
 docker compose up --build -d
 docker compose ps             # confira todos "healthy"
 ```
@@ -87,7 +87,7 @@ docker exec -it radar-enem-postgres \
   psql -U radar -d radar -c "SELECT id, nota_corte, criado_em FROM resultados ORDER BY criado_em DESC LIMIT 5;"
 
 # Objetos exportados no MinIO: console web em http://localhost:9001
-#   usuário: minioadmin  /  senha: minioadmin123  (ou o que estiver no .env)
+#   usuário e senha: MINIO_ROOT_USER e MINIO_ROOT_PASSWORD definidos no .env
 #   bucket: radar-exports -> pasta resultados/
 
 # Cache no Redis
