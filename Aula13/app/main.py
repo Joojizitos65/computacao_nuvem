@@ -113,7 +113,10 @@ def init_s3():
         # Garante o bucket (idempotente)
         existentes = [b["Name"] for b in _s3.list_buckets().get("Buckets", [])]
         if S3_BUCKET not in existentes:
-            _s3.create_bucket(Bucket=S3_BUCKET)
+            try:
+                _s3.create_bucket(Bucket=S3_BUCKET)
+            except _s3.exceptions.BucketAlreadyOwnedByYou:
+                pass  # outro worker criou o bucket entre a listagem e a criacao
         log.info(f"[storage] Object storage conectado. Bucket '{S3_BUCKET}' pronto.")
     except Exception as exc:  # noqa: BLE001
         _s3 = None

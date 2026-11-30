@@ -1,0 +1,46 @@
+=== docker stats: repouso x rajada ===
+Data/hora: 2026-11-30T19:34:14-03:00
+
+## Linha de base (sem carga)
+
+$ docker stats --no-stream --format 'table {{.Name}}	{{.CPUPerc}}	{{.MemUsage}}	{{.NetIO}}' radar-proxy radar-enem-web radar-enem-calculadora radar-enem-postgres
+NAME                     CPU %     MEM USAGE / LIMIT   NET I/O
+radar-proxy              0.00%     10.02MiB / 64MiB    25kB / 26.6kB
+radar-enem-web           0.02%     67.19MiB / 192MiB   26.7kB / 24.4kB
+radar-enem-calculadora   0.39%     154.3MiB / 512MiB   25.7kB / 26.8kB
+radar-enem-postgres      0.00%     35.88MiB / 256MiB   7.4kB / 5.15kB
+[codigo de saida: 0]
+
+## Durante a rajada
+
+$ docker stats --no-stream --format 'table {{.Name}}	{{.CPUPerc}}	{{.MemUsage}}	{{.NetIO}}' radar-proxy radar-enem-web radar-enem-calculadora radar-enem-postgres
+NAME                     CPU %     MEM USAGE / LIMIT   NET I/O
+radar-proxy              15.82%    14.29MiB / 64MiB    467kB / 547kB
+radar-enem-web           47.11%    68.24MiB / 192MiB   373kB / 353kB
+radar-enem-calculadora   14.22%    155.2MiB / 512MiB   131kB / 127kB
+radar-enem-postgres      0.00%     35.89MiB / 256MiB   9.56kB / 6.17kB
+[codigo de saida: 0]
+
+$ docker stats --no-stream --format 'table {{.Name}}	{{.CPUPerc}}	{{.MemUsage}}	{{.NetIO}}' radar-proxy radar-enem-web radar-enem-calculadora radar-enem-postgres
+NAME                     CPU %     MEM USAGE / LIMIT   NET I/O
+radar-proxy              11.10%    10.83MiB / 64MiB    990kB / 1.16MB
+radar-enem-web           50.39%    68.4MiB / 192MiB    779kB / 738kB
+radar-enem-calculadora   14.63%    155.1MiB / 512MiB   249kB / 235kB
+radar-enem-postgres      7.15%     35.89MiB / 256MiB   9.56kB / 6.17kB
+[codigo de saida: 0]
+
+$ docker stats --no-stream --format 'table {{.Name}}	{{.CPUPerc}}	{{.MemUsage}}	{{.NetIO}}' radar-proxy radar-enem-web radar-enem-calculadora radar-enem-postgres
+NAME                     CPU %     MEM USAGE / LIMIT   NET I/O
+radar-proxy              10.90%    10.8MiB / 64MiB     1.48MB / 1.74MB
+radar-enem-web           50.51%    68.71MiB / 192MiB   1.16MB / 1.1MB
+radar-enem-calculadora   13.73%    155.1MiB / 512MiB   360kB / 335kB
+radar-enem-postgres      0.01%     35.89MiB / 256MiB   9.56kB / 6.17kB
+[codigo de saida: 0]
+
+$ docker stats --no-stream --format 'table {{.Name}}	{{.CPUPerc}}	{{.MemUsage}}	{{.NetIO}}' radar-proxy radar-enem-web radar-enem-calculadora radar-enem-postgres
+NAME                     CPU %     MEM USAGE / LIMIT   NET I/O
+radar-proxy              10.76%    11.15MiB / 64MiB    1.98MB / 2.33MB
+radar-enem-web           50.85%    71.15MiB / 192MiB   1.55MB / 1.47MB
+radar-enem-calculadora   15.68%    155.1MiB / 512MiB   475kB / 441kB
+radar-enem-postgres      0.01%     35.89MiB / 256MiB   9.56kB / 6.17kB
+[codigo de saida: 0]

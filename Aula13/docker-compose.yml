@@ -150,11 +150,14 @@ services:
 
   minio:
     <<: *padrao
-    image: minio/minio:latest
+    # minio/minio nao esta mais disponivel no Docker Hub (verificado em 30/11/2026).
+    # Imagem da Chainguard, sem root, fixada por digest.
+    image: cgr.dev/chainguard/minio@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
     container_name: radar-enem-minio
-    # Sem console publicado e sem portas no host
+    # Console web desligado e nenhuma porta no host
     command: server /data
     environment:
+      - MINIO_BROWSER=off
       - MINIO_ROOT_USER=${MINIO_ROOT_USER:?defina no .env}
       - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:?defina no .env}
     volumes:

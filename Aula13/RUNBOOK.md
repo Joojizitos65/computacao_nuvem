@@ -54,7 +54,7 @@ docker inspect --format '{{range $n, $_ := .NetworkSettings.Networks}}{{$n}} {{e
 
 | Diagnóstico | Correção |
 |---|---|
-| Web fora da `frontend-net` (502) | `docker network connect --alias web_app radar-enem_frontend-net radar-enem-web` |
+| Web fora da `frontend-net` (502 ou 504; observado 504) | `docker network connect --alias web_app radar-enem_frontend-net radar-enem-web` |
 | Web pausado (504) | `docker unpause radar-enem-web` |
 | Web parado (502) | `docker start radar-enem-web` |
 | `OOM=true` | Revisar `mem_limit` no compose e recriar o serviço |

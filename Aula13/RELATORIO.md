@@ -5,9 +5,23 @@
 **Repositório:** https://github.com/Joojizitos65/computacao_nuvem (pasta `Aula13/`)
 **URL pública:** pendente (entrega final)
 
-> **Situação deste documento:** código e configuração estão prontos. Os campos marcados
-> com **[EXECUTAR]** dependem da execução em um computador com Docker e só devem ser
-> preenchidos com saídas reais.
+**Ambiente de execução:** 30/11/2026, Windows 11, Docker Desktop (Engine 29.10.1, Compose
+v5.8.1), gitleaks v8.30.1 em container. Todos os resultados abaixo são saídas reais,
+guardadas em [`evidencias/`](./evidencias/).
+
+## Resumo
+
+| Item | Verificação | Resultado |
+|---|---|---|
+| 1 e 2 | Portas de banco, cache, arquivos e API a partir do host | Todas `BLOQUEADO`; só a 5000 aberta |
+| 3 | gitleaks no histórico (após triagem) e commit com chave fictícia | Sem achados; commit bloqueado |
+| 4 | Conta `radar_backend` e rotas protegidas | `DELETE`, `UPDATE`, `DROP` e DDL negados |
+| 5 | Rajada de 200 requisições / 10 threads | p95 de 99,7 ms; nenhum 5xx |
+| 5 | Incidente injetado | Recuperado em 11 s (plantão automatizado) |
+| 6 | Alerta operacional | Especificado |
+| 7 | Custos | Estimativa revisada de US$ 21,55 para US$ 13,96 por mês |
+
+Pendência crítica: senhas de laboratório continuam no histórico Git (plano de correção, P1).
 
 ---
 
@@ -37,49 +51,71 @@ flowchart LR
 | 5000 | web_app | Não | Só o proxy acessa |
 | 8001 | calculadora_api | Não | Só o web_app acessa |
 | 5432 / 6379 / 9000 | PostgreSQL / Redis / MinIO | Não | Só a API acessa |
-| 9001 / 22 | Console MinIO / SSH | Não existe | Removidos da exposição |
+| 9001 / 22 | Console MinIO / SSH | Não existe | Console desligado; sem SSH |
 
 No laboratório o tráfego é HTTP. Na publicação, o HTTPS (443) deve terminar na entrada pública.
 
 ## 2. Isolamento de dados e banco (item 2)
 
-- `frontend-net`, `app-net` e `backend-net` usam `internal: true`.
-- PostgreSQL, Redis e MinIO não têm `ports:` e ficam só na `backend-net`.
-- PostgreSQL e Redis exigem senha; a API conecta no banco com a conta `radar_backend`.
-- Containers de proxy, web e API: sistema de arquivos somente leitura, `cap_drop: ALL`,
-  `no-new-privileges` e limites de CPU e memória.
+Redes inspecionadas (`04_portas_e_redes.txt`):
 
-Evidências: **[EXECUTAR]** `evidencias/04_portas_e_redes.txt` (portas `BLOQUEADO`, `Internal=true`)
-e `evidencias/05_imagem_docker.txt` (nenhum valor do `.env` nas imagens).
+```text
+radar-enem_public-net   | Internal=false | radar-proxy
+radar-enem_frontend-net | Internal=true  | radar-proxy radar-enem-web
+radar-enem_app-net      | Internal=true  | radar-enem-web radar-enem-calculadora
+radar-enem_backend-net  | Internal=true  | radar-enem-postgres radar-enem-redis radar-enem-minio radar-enem-calculadora
+
+Teste de conexão a partir do host (127.0.0.1):
+  5432  PostgreSQL      BLOQUEADO (OK)
+  6379  Redis           BLOQUEADO (OK)
+  9000  MinIO API       BLOQUEADO (OK)
+  9001  MinIO console   BLOQUEADO (OK)
+  8001  Calculadora     BLOQUEADO (OK)
+  5000  Proxy web       ABERTO (esperado)
+```
+
+O computador de teste tem um PostgreSQL próprio do Windows na porta 5432. Ele foi parado
+durante o teste e religado depois, para que o resultado refletisse somente o Radar ENEM.
+
+- PostgreSQL e Redis exigem senha; a API conecta no banco com a conta `radar_backend`.
+- Proxy, web e API: sistema de arquivos somente leitura, `cap_drop: ALL`,
+  `no-new-privileges` e limites de CPU e memória.
+- Imagens (`05_imagem_docker.txt`): os 5 valores sensíveis do `.env` foram comparados com o
+  histórico e a configuração das duas imagens; **nenhum encontrado**. As linhas com `key`
+  são da imagem oficial do Python (chave pública GPG, mascarada na evidência).
 
 ## 3. Zero credenciais no repositório (item 3)
 
-| Controle | Implementação |
-|---|---|
-| Varredura do histórico | `gitleaks detect --log-opts=--all` |
-| Barreira antes do commit | `.githooks/pre-commit` com `gitleaks protect --staged`; bloqueia também se a ferramenta faltar |
-| Regra adicional | `.gitleaks.toml` bloqueia o formato de chave AWS, inclusive a de exemplo |
-| `.env` fora do Git | `.gitignore` na raiz, validado com `git check-ignore -v` |
-| Modelo de variáveis | `.env.example` apenas com nomes |
+| Controle | Implementação | Resultado |
+|---|---|---|
+| Varredura do histórico | `gitleaks detect --log-opts=--all` | 4 commits, `no leaks found` |
+| Barreira antes do commit | `.githooks/pre-commit` com `gitleaks protect --staged` | `leaks found: 1`, commit bloqueado |
+| Regra adicional | `.gitleaks.toml` bloqueia o formato de chave AWS, inclusive a de exemplo | Regra `radar-aws-access-key-id` acionada |
+| `.env` fora do Git | `git check-ignore -v Aula13/.env` | `.gitignore:2:.env` |
+| Modelo de variáveis | `.env.example` apenas com nomes | Versionado |
 
-**Achado da inspeção manual do histórico (`git log -p`):** senhas padrão de laboratório
-foram versionadas.
+### Triagem dos achados
+
+A primeira varredura (`01a_gitleaks_antes_da_triagem.txt`) apontou 6 achados da regra
+`generic-api-key`. As 6 linhas foram conferidas uma a uma: todas são o endereço interno
+`http://calculadora_api:8001/api/...` (nas Aulas 07, 08 e 13), que a regra confunde com uma
+chave. Foi criada uma exceção restrita a esse valor, e a nova varredura não teve achados.
+
+### Achado da inspeção manual do histórico
+
+O `gitleaks` **não** apontou o item abaixo, encontrado com `git log -p`:
 
 | Commit | Arquivo | O que havia | Situação |
 |---|---|---|---|
 | `40f7472` | `Aula08/docker-compose.yml` | Valores padrão de senha do PostgreSQL e do MinIO | Removidos dos arquivos atuais; permanecem no histórico |
 | `6a9d32c` | `Aula11/radar-enem-network/docker-compose.yml` | Senha do PostgreSQL do guia da aula | Removida do arquivo atual; permanece no histórico |
 
-Nenhum arquivo `.env`, `.pem` ou `.key` aparece no histórico. Uma varredura do `gitleaks`
-sem achados **não** prova que essas senhas não existem: senhas simples podem não casar com
-as regras. Ver o plano de correção (P1).
-
-Evidências: **[EXECUTAR]** `01_gitleaks_historico.txt`, `02_precommit_bloqueio.txt`, `03_env_protegido.txt`.
+Nenhum arquivo `.env`, `.pem` ou `.key` aparece no histórico.
 
 ## 4. IAM e matriz de permissões (item 4)
 
 Regra geral: sem conta root no uso diário, MFA nas contas humanas e conta de serviço própria
-para a aplicação. A divisão de papéis entre os integrantes é uma proposta a confirmar.
+para a aplicação.
 
 | Identidade / papel | Responsável | Recursos autorizados | Acesso mínimo | Negado explicitamente | Justificativa |
 |---|---|---|---|---|---|
@@ -89,8 +125,19 @@ para a aplicação. A divisão de papéis entre os integrantes é uma proposta a
 | SRE / FinOps (leitura) | Bernardo | Métricas, logs, painel de custos | Somente leitura e alertas | Deploy, segredos, escrita em dados | Observar não exige alterar |
 | App Service Account `radar_backend` | Serviço | Schemas `analytics` e `app` | `SELECT` em `analytics`; `SELECT` e `INSERT` em `app.resultados` | `UPDATE`, `DELETE`, `DROP`, DDL e escrita em disco do container | O `INSERT` é a única escrita: grava o histórico de cálculos |
 
-A conta de serviço está implementada em `db/01-init.sh`. A matriz das contas humanas é a
-política proposta para a nuvem. Evidência: **[EXECUTAR]** `evidencias/06_iam_banco.txt`.
+A matriz das contas humanas é a política proposta para a nuvem. A conta de serviço está
+implementada em `db/01-init.sh` e foi testada (`06_iam_banco.txt`):
+
+```text
+SELECT em analytics.estatisticas_area   PERMITIDO
+SELECT em app.resultados                PERMITIDO
+DELETE FROM app.resultados              ERROR: permission denied for table resultados
+UPDATE app.resultados                   ERROR: permission denied for table resultados
+DROP TABLE app.resultados               ERROR: must be owner of table resultados
+DELETE FROM analytics.estatisticas_area ERROR: permission denied for table estatisticas_area
+CREATE TABLE app.invasao                ERROR: permission denied for schema app
+touch /app/teste_escrita (container)    Read-only file system
+```
 
 ### Regra de Deny explícito
 
@@ -106,6 +153,7 @@ política proposta para a nuvem. Evidência: **[EXECUTAR]** `evidencias/06_iam_b
 
 No IAM da AWS, um `Deny` explícito prevalece sobre qualquer `Allow`. A ação
 `PutLifecycleConfiguration` é negada para impedir exclusão indireta por regra de expiração.
+A política não foi aplicada em uma conta AWS.
 
 ### Auditoria anti-BOLA (OWASP API1)
 
@@ -113,21 +161,28 @@ Sim: `/historico` entregava os resultados salvos sem autenticação e aceitava q
 Agora exige `X-Admin-Token` e limita a 50 itens; a documentação da API fica desligada em produção.
 Rotas públicas restantes: `/`, `/health` e `POST /exibir_nota`, com entrada validada.
 
-Evidência: **[EXECUTAR]** `evidencias/07_anti_bola.txt`.
+| Requisição (`07_anti_bola.txt`) | Resposta |
+|---|---|
+| `GET /historico` sem token ou com token errado | 401 |
+| `GET /historico?limite=999999` com token correto | 200; o código limita a 50 (havia 3 itens na base) |
+| `GET /docs`, `/openapi.json`, `/api/historico` pelo proxy | 404 |
+| `GET /docs` e `/openapi.json` direto na calculadora | 404 |
 
 ### Plano de correção
 
 | ID | Pendência ou achado | Ação | Situação |
 |---|---|---|---|
-| P1 | Senhas de laboratório no histórico Git | Nunca reutilizar os valores; reescrever o histórico com `git filter-repo --replace-text` e force push, combinado com o grupo | Pendente |
+| P1 | Senhas de laboratório no histórico Git | Nunca reutilizar os valores; reescrever o histórico com `git filter-repo --replace-text` e force push, combinado com o grupo | **Pendente** (antes da entrega final) |
 | P2 | API usa o usuário administrador do MinIO | Criar usuário restrito ao bucket `radar-exports` | Pendente |
 | P3 | Sem HTTPS | Terminar TLS na entrada pública | Pendente (publicação) |
-| P4 | `/historico` sem autenticação | Token administrativo e limite de 50 | Corrigido no código |
+| P4 | `/historico` sem autenticação | Token administrativo e limite de 50 | Corrigido e verificado |
 | P5 | Senhas padrão nos arquivos compose | Variáveis obrigatórias e `.env.example` | Corrigido |
-| P6 | Rede única e MinIO publicado no host | Quatro redes e somente o proxy publicado | Corrigido no código |
-| P7 | Lista de notas vazia gerava erro 500 | Validação com resposta 422 e log | Corrigido no código |
-| P8 | Servidor de desenvolvimento do Flask | gunicorn | Corrigido no código |
+| P6 | Rede única e MinIO publicado no host | Quatro redes e somente o proxy publicado | Corrigido e verificado |
+| P7 | Lista de notas vazia gerava erro 500 | Validação com resposta 422 e log | Corrigido e verificado |
+| P8 | Servidor de desenvolvimento do Flask | gunicorn | Corrigido e verificado |
 | P9 | Arquivos `.pyc` versionados | Removidos do índice e ignorados | Corrigido |
+| P10 | Imagem `minio/minio` indisponível no Docker Hub (a stack não subia) | Imagem da Chainguard fixada por digest | Corrigido e verificado |
+| P11 | Os 2 processos da API criavam o bucket ao mesmo tempo e um ficava sem armazenamento de arquivos | Tratar o erro de bucket já existente | Corrigido e verificado |
 
 ---
 
@@ -136,65 +191,106 @@ Evidência: **[EXECUTAR]** `evidencias/07_anti_bola.txt`.
 ### 5.1 Repouso x rajada de 200 requisições / 10 threads
 
 Rotas usadas: `/health`, `/`, `POST /exibir_nota` (válido e inválido),
-`/rota-inexistente-404` e `/historico` sem token.
+`/rota-inexistente-404` e `/historico` sem token. A rajada foi repetida 9 vezes para dar
+tempo de coletar o `docker stats`; latência e status são os da primeira.
 
-| Métrica | Repouso | Durante a rajada | Diagnóstico técnico |
+| Métrica | Repouso | Durante a rajada (pico) | Diagnóstico técnico |
 |---|---|---|---|
-| CPU (%) | [EXECUTAR] | [EXECUTAR] | [EXECUTAR] |
-| Memória (usada / limite) | [EXECUTAR] | [EXECUTAR] | [EXECUTAR] |
-| NET I/O | [EXECUTAR] | [EXECUTAR] | [EXECUTAR] |
-| Latência média / p95 (ms) | n/a | [EXECUTAR] | [EXECUTAR] |
-| HTTP 2xx / 4xx / 5xx | n/a | [EXECUTAR] | [EXECUTAR] |
+| CPU web_app | 0,02% | 50,85% | Chegou ao limite de 0,5 CPU: provável gargalo |
+| CPU proxy / calculadora / banco | 0,00 / 0,39 / 0,00% | 15,82 / 15,68 / 7,15% | Folga; banco quase ocioso por causa do cache |
+| Memória web_app | 67,19 / 192 MiB | 71,15 / 192 MiB | Estável, sem pressão |
+| Memória calculadora | 154,3 / 512 MiB | 155,2 / 512 MiB | Estável |
+| Memória proxy / banco | 10,02 / 35,88 MiB | 14,29 / 35,89 MiB | Estável; nenhum `OOMKilled` |
+| NET I/O proxy (acumulado) | 25 kB / 26,6 kB | 1,98 MB / 2,33 MB | Cresce com o volume de requisições |
+| Latência média / p95 | n/a | 46,1 ms / 99,7 ms | Máxima de 114,2 ms, bem abaixo do timeout de 5 s |
+| HTTP 2xx / 4xx / 5xx | n/a | 101 / 99 / 0 | Os 4xx são os provocados: 33 de cada (401, 404, 422); nenhuma falha de conexão |
 
-Logs de sucesso e erro: **[EXECUTAR]** `evidencias/11_logs.txt`.
+Limitação: o corpo do `POST` é sempre o mesmo, então a rajada mede principalmente o caminho
+com cache. Evidências: `08_stats_repouso_e_carga.txt`, `09_resultado_carga.txt`,
+`10_tabela_metricas.md`.
 
-### 5.2 Relatório do incidente (caos)
+### 5.2 Logs de sucesso e de erro (`11_logs.txt`)
+
+```text
+"POST /exibir_nota HTTP/1.0" 200 93
+"GET /health HTTP/1.0" 200 103
+WARNING [web_app] POST /exibir_nota -> 422: Informe de 1 a 10 notas entre 0 e 1000.
+WARNING [web_app] GET /historico -> 401: Nao autorizado.
+"GET /rota-inexistente-404 HTTP/1.0" 404 207
+```
+
+### 5.3 Relatório do incidente (`12_incidente.txt`)
 
 | Campo | Registro |
 |---|---|
-| Quem injetou / quem atendeu | [EXECUTAR] |
-| Detecção (status do `/health`) | [EXECUTAR] |
-| Evidência que comprovou | [EXECUTAR] (linha de log ou saída de comando) |
-| Causa raiz | [EXECUTAR] |
-| Ação de recuperação | [EXECUTAR] |
-| Validação | [EXECUTAR] |
-| MTTR | [EXECUTAR] |
+| Quem injetou / quem atendeu | Falha sorteada pelo script `caos.py`; plantão feito pelo assistente de IA Claude Code, sem conhecer o sorteio |
+| Detecção (19:35:09) | `GET /health` respondeu **HTTP 504 Gateway Time-out** |
+| Investigação | `docker ps -a`: todos `Up (healthy)`. `inspect`: `running \| OOM=false \| Exit=0`. Redes do web: **somente `radar-enem_app-net`** |
+| Evidência que comprovou | Log do proxy: `upstream timed out (110: Operation timed out) while connecting to upstream ... http://172.21.0.2:5000/health` |
+| Causa raiz | `web_app` desconectado da `frontend-net` (falha A) |
+| Ação de recuperação (19:35:17) | `docker network connect --alias web_app radar-enem_frontend-net radar-enem-web` |
+| Validação | `GET /health` HTTP 200; nova rajada com a mesma distribuição de status e p95 de 97,6 ms |
+| MTTR | **11 s** |
+
+O MTTR é muito baixo porque o plantão foi automatizado; com uma pessoa seria maior.
+
+Aprendizados:
+
+- O container continuou `healthy`, porque o health check do Docker roda dentro dele e não
+  passa pela rede. O monitoramento precisa testar o `/health` **pelo proxy**.
+- O erro observado foi 504, e não 502: o proxy ainda tinha o endereço antigo em cache e a
+  conexão expirou.
 
 ## 6. Alerta operacional (item 6)
 
 | Campo | Especificação |
 |---|---|
-| Métrica monitorada | Status HTTP de `GET /health` pelo proxy |
-| Limiar e janela | Diferente de 200 em 3 verificações seguidas, a cada 30 s |
-| Impacto no usuário | Não consegue calcular a nota |
-| Ação imediata | Coletar `docker ps -a`, logs e `inspect`; identificar rede, pausa ou parada; corrigir; validar HTTP 200 (ver `RUNBOOK.md`) |
+| Métrica monitorada | Status HTTP de `GET /health`, chamado pelo proxy |
+| Limiar e janela | Diferente de 200 (ou sem resposta em 5 s) em 3 verificações seguidas, a cada 30 s |
+| Impacto no usuário | Não consegue calcular a nota (no incidente, erro 504) |
+| Ação imediata | Coletar `docker ps -a`, logs do proxy e do web e `inspect` (estado e redes); corrigir rede, pausa ou parada; validar HTTP 200 (ver `RUNBOOK.md`) |
+
+O alerta está especificado, mas ainda não está automatizado.
 
 ## 7. Custos e ociosidade (item 7)
 
-Cenário planejado: uma instância EC2 em `us-east-1` rodando o Docker Compose, 730 h/mês.
-Preços sob demanda consultados em 30/11/2026, em dólar, sem impostos. Confirmar na
-[calculadora da AWS](https://calculator.aws) antes de contratar.
+### Dimensionamento a partir das métricas
+
+| Medida | Observado | Instância planejada (t3.small) |
+|---|---|---|
+| Memória somada dos 6 containers em repouso | cerca de 327 MiB (`13_stats_todos_repouso.txt`) | 2 GiB |
+| CPU somada no pico (proxy, web, API e banco) | cerca de 0,9 CPU | 2 vCPU |
+
+**Conclusão:** a arquitetura planejada está **superdimensionada em memória**. A proposta passa
+a ser uma `t3.micro` (1 GiB). Ressalvas: a soma dos limites do compose (cerca de 1,5 GiB) é
+maior que 1 GiB, a medição não inclui o sistema operacional, o CPU de um notebook não equivale
+ao de uma instância T3, e carga contínua consome créditos de CPU. Testar na própria instância e
+voltar para `t3.small` se a memória passar de 80% ou os créditos acabarem.
+
+### Estimativa mensal revisada
+
+Uma instância em `us-east-1`, 730 h/mês. Preços sob demanda consultados em 30/11/2026, em
+dólar, sem impostos. Confirmar na [calculadora da AWS](https://calculator.aws).
 
 | Serviço / recurso | Camada | Tier / configuração | US$/mês | Risco de ociosidade ou cobrança | Contenção |
 |---|---|---|---|---|---|
-| EC2 | Aplicação e dados | t3.small (2 vCPU, 2 GiB) | 15,18 | Instância ociosa 24/7 | Desligar fora de uso |
+| EC2 | Aplicação e dados | t3.micro (2 vCPU, 1 GiB) | 7,59 | Instância ociosa 24/7; créditos de CPU excedentes | Desligar fora de uso; alerta de créditos |
 | EBS gp3 | Disco | 20 GB | 1,60 | Volume órfão após apagar a instância | Excluir junto com a instância e revisar toda semana |
 | IPv4 público | Rede | 1 endereço | 3,65 | Cobrado mesmo sem uso | Liberar IPs sem uso |
 | Snapshot EBS | Backup | até 20 GB | 1,00 (estimativa não verificada) | Snapshots acumulados | Reter só os 7 últimos |
 | S3 Standard | Backup e arquivos | 5 GB | 0,12 | Versões antigas acumuladas | Regra de ciclo de vida |
 | Tráfego de saída | Rede | até 100 GB | 0,00 | Excedente cobrado por GB | Alerta de tráfego |
-| **Total** | | | **21,55** | | |
+| **Total** | | | **13,96** | | |
+
+Com `t3.small` (US$ 15,18) o total seria US$ 21,55.
 
 **Evitados:** NAT Gateway (cerca de US$ 32,85/mês mais tráfego) e Application Load Balancer
 (a partir de cerca de US$ 16,43/mês mais LCU), desnecessários para este volume.
 
-**Gatilho de orçamento:** teto de US$ 35/mês, com alerta em 70% (US$ 24,50) e em 100%.
+**Gatilho de orçamento:** teto de US$ 25/mês, com alerta em 70% (US$ 17,50) e em 100%.
 
-**Dimensionamento:** a soma dos limites de memória do compose é de cerca de 1,5 GiB, o que cabe
-em 2 GiB com pouca folga. Conclusão sobre super ou subdimensionamento:
-**[EXECUTAR]** comparar com o pico medido na seção 5.1.
-
-Fontes: [t3.small (agregador)](https://www.economize.cloud/resources/aws/pricing/ec2/t3.small),
+Fontes: [t3.micro](https://aws.amazon.com/ec2/instance-types/t3/),
+[t3.small (agregador)](https://www.economize.cloud/resources/aws/pricing/ec2/t3.small),
 [Amazon VPC](https://aws.amazon.com/vpc/pricing/), [Amazon EBS](https://aws.amazon.com/ebs/pricing),
 [S3 (terceiro)](https://upstash.com/blog/aws-s3-pricing-explained-2026),
 [tráfego de saída](https://www.cloudflare.com/learning/cloud/what-is-aws-data-transfer-pricing/).

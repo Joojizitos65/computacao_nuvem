@@ -1,5 +1,6 @@
 """Funcoes compartilhadas pelos scripts de evidencia (somente biblioteca padrao)."""
 import datetime
+import re
 import shlex
 import subprocess
 import sys
@@ -27,7 +28,8 @@ def rodar(cmd, timeout=300):
     try:
         p = subprocess.run(cmd, cwd=RAIZ, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                            text=True, encoding="utf-8", errors="replace", timeout=timeout)
-        return p.returncode, p.stdout.rstrip()
+        # remove os codigos de cor do terminal para as evidencias ficarem legiveis
+        return p.returncode, re.sub(r"\x1b\[[0-9;]*m", "", p.stdout).rstrip()
     except FileNotFoundError:
         return 127, f"comando nao encontrado: {cmd[0]}"
     except subprocess.TimeoutExpired:

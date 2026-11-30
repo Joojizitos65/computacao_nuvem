@@ -4,6 +4,12 @@ title = "Radar ENEM"
 [extend]
 useDefault = true
 
+# Falso positivo triado em 30/11/2026: a URL interna "calculadora_api:8001/api/..."
+# casa com a regra generic-api-key. A excecao vale somente para esse valor.
+[[allowlists]]
+description = "URL interna da calculadora"
+regexes = ['''^8001/api/(CalculaNota|historico)$''']
+
 # As regras padrao podem ignorar chaves de exemplo (terminadas em EXAMPLE).
 # Esta regra bloqueia qualquer texto no formato de Access Key ID da AWS.
 [[rules]]

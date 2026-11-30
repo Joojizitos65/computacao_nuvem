@@ -1,0 +1,104 @@
+=== Varredura do historico Git (todos os commits) ===
+Data/hora: 2026-11-30T19:33:00-03:00
+
+$ docker run --rm -v 'C:\Users\João\orca\computacao_nuvem:/repo' zricethezav/gitleaks:latest detect --verbose --redact --log-opts=--all --source=/repo
+Unable to find image 'zricethezav/gitleaks:latest' locally
+latest: Pulling from zricethezav/gitleaks
+a43ab0c74cc4: Pulling fs layer
+d92b655ae8e2: Pulling fs layer
+d49a2dee86fb: Pulling fs layer
+61fdfd7c0175: Pulling fs layer
+a43ab0c74cc4: Download complete
+d49a2dee86fb: Download complete
+d92b655ae8e2: Download complete
+d49a2dee86fb: Pull complete
+61fdfd7c0175: Download complete
+cc89e3f50cd2: Download complete
+d92b655ae8e2: Pull complete
+a43ab0c74cc4: Pull complete
+61fdfd7c0175: Pull complete
+Digest: sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+Status: Downloaded newer image for zricethezav/gitleaks:latest
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+Finding:     ...CULADORA_URL=http://calculadora_api:REDACTED
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     3.621928
+File:        Aula13/docker-compose.yml
+Line:        48
+Commit:      a32e5c3253ab1b8f8100978c67d95d824250e661
+Author:      Joojizitos65
+Date:        2026-11-30T22:22:15Z
+Fingerprint: a32e5c3253ab1b8f8100978c67d95d824250e661:Aula13/docker-compose.yml:generic-api-key:48
+Link:        https://github.com/Joojizitos65/computacao_nuvem/blob/a32e5c3253ab1b8f8100978c67d95d824250e661/Aula13/docker-compose.yml#L48
+
+Finding:     ...ISTORICO_URL=http://calculadora_api:REDACTED
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     3.572431
+File:        Aula13/docker-compose.yml
+Line:        50
+Commit:      a32e5c3253ab1b8f8100978c67d95d824250e661
+Author:      Joojizitos65
+Date:        2026-11-30T22:22:15Z
+Fingerprint: a32e5c3253ab1b8f8100978c67d95d824250e661:Aula13/docker-compose.yml:generic-api-key:50
+Link:        https://github.com/Joojizitos65/computacao_nuvem/blob/a32e5c3253ab1b8f8100978c67d95d824250e661/Aula13/docker-compose.yml#L50
+
+Finding:     ... chama `POST http://calculadora_api:REDACTED` (rede interna).
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     3.621928
+File:        Aula07/ARQUITETURA.md
+Line:        50
+Commit:      e3c1e8d79ba10b259c790c6f4e83419b96229f54
+Author:      Joojizitos65
+Date:        2026-09-24T23:33:12Z
+Fingerprint: e3c1e8d79ba10b259c790c6f4e83419b96229f54:Aula07/ARQUITETURA.md:generic-api-key:50
+Link:        https://github.com/Joojizitos65/computacao_nuvem/blob/e3c1e8d79ba10b259c790c6f4e83419b96229f54/Aula07/ARQUITETURA.md?plain=1#L50
+
+Finding:     ...CULADORA_URL=http://calculadora_api:REDACTED
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     3.621928
+File:        Aula07/docker-compose.yml
+Line:        12
+Commit:      e3c1e8d79ba10b259c790c6f4e83419b96229f54
+Author:      Joojizitos65
+Date:        2026-09-24T23:33:12Z
+Fingerprint: e3c1e8d79ba10b259c790c6f4e83419b96229f54:Aula07/docker-compose.yml:generic-api-key:12
+Link:        https://github.com/Joojizitos65/computacao_nuvem/blob/e3c1e8d79ba10b259c790c6f4e83419b96229f54/Aula07/docker-compose.yml#L12
+
+Finding:     ...CULADORA_URL=http://calculadora_api:REDACTED
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     3.621928
+File:        Aula08/docker-compose.yml
+Line:        14
+Commit:      40f7472cce73af75c9e860f7e98d0d0bc47a4644
+Author:      João Vitor L.
+Date:        2026-10-08T22:32:25Z
+Fingerprint: 40f7472cce73af75c9e860f7e98d0d0bc47a4644:Aula08/docker-compose.yml:generic-api-key:14
+Link:        https://github.com/Joojizitos65/computacao_nuvem/blob/40f7472cce73af75c9e860f7e98d0d0bc47a4644/Aula08/docker-compose.yml#L14
+
+Finding:     ...ISTORICO_URL=http://calculadora_api:REDACTED
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     3.572431
+File:        Aula08/docker-compose.yml
+Line:        16
+Commit:      40f7472cce73af75c9e860f7e98d0d0bc47a4644
+Author:      João Vitor L.
+Date:        2026-10-08T22:32:25Z
+Fingerprint: 40f7472cce73af75c9e860f7e98d0d0bc47a4644:Aula08/docker-compose.yml:generic-api-key:16
+Link:        https://github.com/Joojizitos65/computacao_nuvem/blob/40f7472cce73af75c9e860f7e98d0d0bc47a4644/Aula08/docker-compose.yml#L16
+
+10:33PM INF 4 commits scanned.
+10:33PM INF scanned ~174840 bytes (174.84 KB) in 802ms
+10:33PM WRN leaks found: 6
+[codigo de saida: 1]

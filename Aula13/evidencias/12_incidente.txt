@@ -1,0 +1,96 @@
+=== Incidente: deteccao e investigacao ===
+Data/hora: 2026-11-30T19:35:09-03:00
+
+GET /health -> HTTP 504
+<html>
+<head><title>504 Gateway Time-out</title></head>
+<body>
+<center><h1>504 Gateway Time-out</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+$ docker ps -a --filter name=radar --format 'table {{.Names}}	{{.Status}}	{{.Ports}}'
+NAMES                    STATUS                   PORTS
+radar-proxy              Up 2 minutes (healthy)   127.0.0.1:5000->8080/tcp
+radar-enem-web           Up 2 minutes (healthy)   5000/tcp
+radar-enem-calculadora   Up 2 minutes (healthy)   8001/tcp
+radar-enem-postgres      Up 3 minutes (healthy)   5432/tcp
+radar-enem-redis         Up 3 minutes (healthy)   6379/tcp
+radar-enem-minio         Up 3 minutes (healthy)
+[codigo de saida: 0]
+
+$ docker logs --tail 30 radar-enem-web
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,566 WARNING [web_app] GET /historico -> 401: Nao autorizado.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.0" 404 207 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,567 WARNING [web_app] POST /exibir_nota -> 422: Informe de 1 a 10 notas entre 0 e 1000.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,571 WARNING [web_app] POST /exibir_nota -> 422: Informe de 1 a 10 notas entre 0 e 1000.
+2026-11-30 22:34:29,572 WARNING [web_app] GET /historico -> 401: Nao autorizado.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.0" 404 207 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.0" 404 207 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,656 WARNING [web_app] GET /historico -> 401: Nao autorizado.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,660 WARNING [web_app] POST /exibir_nota -> 422: Informe de 1 a 10 notas entre 0 e 1000.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+127.0.0.1 - - [30/Nov/2026:22:34:31 +0000] "GET /health HTTP/1.1" 200 103 "-" "curl/8.14.1"
+127.0.0.1 - - [30/Nov/2026:22:34:46 +0000] "GET /health HTTP/1.1" 200 103 "-" "curl/8.14.1"
+127.0.0.1 - - [30/Nov/2026:22:35:02 +0000] "GET /health HTTP/1.1" 200 103 "-" "curl/8.14.1"
+172.21.0.3 - - [30/Nov/2026:22:35:08 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+[codigo de saida: 0]
+
+$ docker logs --tail 15 radar-proxy
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.1" 200 46 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.1" 401 27 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.1" 422 51 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.1" 404 207 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.1" 200 103 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.1" 200 46 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.1" 401 27 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.1" 200 103 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.1" 200 103 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.1" 200 93 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.1" 422 51 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.1" 200 93 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:35:08 +0000] "GET /health HTTP/1.1" 200 103 "-" "Python-urllib/3.12" "-"
+2026/11/30 22:35:11 [error] 26#26: *3667 upstream timed out (110: Operation timed out) while connecting to upstream, client: 172.20.0.1, server: , request: "GET /health HTTP/1.1", upstream: "http://172.21.0.2:5000/health", host: "127.0.0.1:5000"
+172.20.0.1 - - [30/Nov/2026:22:35:11 +0000] "GET /health HTTP/1.1" 504 160 "-" "Python-urllib/3.12" "-"
+[codigo de saida: 0]
+
+$ docker inspect --format '{{.State.Status}} | OOM={{.State.OOMKilled}} | Exit={{.State.ExitCode}}' radar-enem-web
+running | OOM=false | Exit=0
+[codigo de saida: 0]
+
+$ docker inspect --format 'redes: {{range $nome, $_ := .NetworkSettings.Networks}}{{$nome}} {{end}}' radar-enem-web
+redes: radar-enem_app-net
+[codigo de saida: 0]
+
+Analise as saidas e escolha: caos.py recuperar rede|despausar|iniciar
+=== Incidente: recuperacao (rede) ===
+Data/hora: 2026-11-30T19:35:17-03:00
+
+$ docker network connect --alias web_app radar-enem_frontend-net radar-enem-web
+
+[codigo de saida: 0]
+
+GET /health -> HTTP 200
+{"ambiente":"producao","dependencia_calculadora":"ok","servico":"web_app","status":"ok","versao":"v4"}
+
+MTTR (deteccao ate recuperacao): 11 s
+Indisponibilidade total (injecao ate recuperacao): 11 s
+Falha que havia sido injetada: A - Queda de rede: web_app desconectado da frontend-net

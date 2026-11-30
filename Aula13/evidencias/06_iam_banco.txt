@@ -1,0 +1,50 @@
+=== Menor privilegio da conta de servico radar_backend ===
+Data/hora: 2026-11-30T19:33:59-03:00
+
+$ [radar_backend] SELECT count(*) FROM analytics.estatisticas_area;
+ count 
+-------
+     0
+(1 row)
+[codigo de saida: 0]
+Esperado: PERMITIDO -> OK
+
+$ [radar_backend] SELECT count(*) FROM app.resultados;
+ count 
+-------
+     3
+(1 row)
+[codigo de saida: 0]
+Esperado: PERMITIDO -> OK
+
+$ [radar_backend] DELETE FROM app.resultados;
+ERROR:  permission denied for table resultados
+[codigo de saida: 1]
+Esperado: NEGADO -> OK
+
+$ [radar_backend] UPDATE app.resultados SET versao = 'x';
+ERROR:  permission denied for table resultados
+[codigo de saida: 1]
+Esperado: NEGADO -> OK
+
+$ [radar_backend] DROP TABLE app.resultados;
+ERROR:  must be owner of table resultados
+[codigo de saida: 1]
+Esperado: NEGADO -> OK
+
+$ [radar_backend] DELETE FROM analytics.estatisticas_area;
+ERROR:  permission denied for table estatisticas_area
+[codigo de saida: 1]
+Esperado: NEGADO -> OK
+
+$ [radar_backend] CREATE TABLE app.invasao (i int);
+ERROR:  permission denied for schema app
+LINE 1: CREATE TABLE app.invasao (i int);
+                     ^
+[codigo de saida: 1]
+Esperado: NEGADO -> OK
+
+$ docker exec radar-enem-calculadora touch /app/teste_escrita
+touch: cannot touch '/app/teste_escrita': Read-only file system
+[codigo de saida: 1]
+Escrita em disco no container da API: NEGADA (OK)

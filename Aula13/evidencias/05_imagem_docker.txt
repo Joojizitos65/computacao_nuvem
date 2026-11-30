@@ -1,0 +1,25 @@
+=== Auditoria de camadas das imagens ===
+Data/hora: 2026-11-30T19:33:59-03:00
+
+--- radar-enem-web:v4 | linhas do historico com pass|secret|key|token|env ---
+  ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+  RUN /bin/sh -c set -eux;   savedAptMark="$(apt-mark showmanual)";  apt-get update;  apt-get install -y --no-install-recommends   dpkg-dev   g++   gcc   gnupg   libbluetooth-dev   libbz2-dev   libc6-de
+  ENV PYTHON_SHA256=9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290
+  ENV PYTHON_VERSION=3.11.18
+  ENV GPG_KEY=<chave publica>
+  ENV LANG=C.UTF-8
+  ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Config.Env: ["PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","LANG=C.UTF-8","GPG_KEY=<chave publica>","PYTHON_VERSION=3.11.18","PYTHON_SHA256=9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290","PYTHONUNBUFFERED=1","PYTHONDONTWRITEBYTECODE=1"]
+
+--- radar-enem-calculadora:v4 | linhas do historico com pass|secret|key|token|env ---
+  ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+  RUN /bin/sh -c set -eux;   savedAptMark="$(apt-mark showmanual)";  apt-get update;  apt-get install -y --no-install-recommends   dpkg-dev   g++   gcc   gnupg   libbluetooth-dev   libbz2-dev   libc6-de
+  ENV PYTHON_SHA256=9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290
+  ENV PYTHON_VERSION=3.11.18
+  ENV GPG_KEY=<chave publica>
+  ENV LANG=C.UTF-8
+  ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Config.Env: ["PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","LANG=C.UTF-8","GPG_KEY=<chave publica>","PYTHON_VERSION=3.11.18","PYTHON_SHA256=9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290","PYTHONUNBUFFERED=1","PYTHONDONTWRITEBYTECODE=1"]
+
+Valores sensiveis do .env comparados: 5
+Encontrados nas imagens: nenhum
