@@ -1,0 +1,12 @@
+# Segredos e configuracao local
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Estado do exercicio de caos
+.caos_estado.json

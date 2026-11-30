@@ -1,0 +1,15 @@
+=== Varredura do historico Git (todos os commits) ===
+Data/hora: 2026-11-30T19:33:45-03:00
+
+$ docker run --rm -v 'C:\Users\João\orca\computacao_nuvem:/repo' zricethezav/gitleaks:latest detect --verbose --redact --log-opts=--all --source=/repo
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+10:33PM INF 4 commits scanned.
+10:33PM INF scanned ~174840 bytes (174.84 KB) in 415ms
+10:33PM INF no leaks found
+[codigo de saida: 0]

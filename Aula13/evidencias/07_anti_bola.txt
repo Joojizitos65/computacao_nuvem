@@ -1,0 +1,20 @@
+=== Auditoria de rotas (OWASP API1) ===
+Data/hora: 2026-11-30T19:34:00-03:00
+GET /health                    (publica): HTTP 200, esperado 200 -> OK
+GET /historico                 (sem token): HTTP 401, esperado 401 -> OK
+GET /historico                 (token errado): HTTP 401, esperado 401 -> OK
+GET /historico?limite=999999   (token correto, limite abusivo): HTTP 200, esperado 200 -> OK
+  itens devolvidos: 3 (maximo 50)
+GET /docs                      (documentacao interativa): HTTP 404, esperado 404 -> OK
+GET /openapi.json              (esquema da API): HTTP 404, esperado 404 -> OK
+GET /api/historico             (rota interna pelo proxy): HTTP 404, esperado 404 -> OK
+
+Rotas da calculadora (rede interna):
+
+$ docker exec radar-enem-calculadora curl -s -o /dev/null -w '%{http_code}' http://localhost:8001/docs
+404
+[codigo de saida: 0]
+
+$ docker exec radar-enem-calculadora curl -s -o /dev/null -w '%{http_code}' http://localhost:8001/openapi.json
+404
+[codigo de saida: 0]

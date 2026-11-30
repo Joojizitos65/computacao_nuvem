@@ -1,0 +1,3 @@
+# Scripts executados em containers Linux precisam de LF, mesmo em checkout no Windows
+*.sh text eol=lf
+.githooks/* text eol=lf

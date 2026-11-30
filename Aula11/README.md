@@ -44,6 +44,7 @@ docker network create --driver bridge --internal --subnet 172.20.20.0/24 backend
 docker network rm frontend-net backend-net
 
 # Passo 2: subir o ambiente
+# Antes: copie .env.example para .env e defina POSTGRES_PASSWORD
 cd Aula11\radar-enem-network
 docker compose up -d
 ```

@@ -1,0 +1,198 @@
+name: radar-enem
+
+# Opcoes comuns de blindagem
+x-padrao: &padrao
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  # Unico ponto de entrada: so ele publica porta no host.
+  proxy:
+    <<: *padrao
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    container_name: radar-proxy
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:5000:8080"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [public-net, frontend-net]
+    depends_on:
+      web_app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/proxy-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 64m
+    cpus: 0.25
+
+  web_app:
+    <<: *padrao
+    build:
+      context: ./app
+      dockerfile: Dockerfile.webapp
+    image: radar-enem-web:${APP_VERSION:-v4}
+    container_name: radar-enem-web
+    expose: ["5000"]
+    environment:
+      - CALCULADORA_URL=http://calculadora_api:8001/api/CalculaNota
+      - CALCULADORA_HEALTH_URL=http://calculadora_api:8001/health
+      - CALCULADORA_HISTORICO_URL=http://calculadora_api:8001/api/historico
+      - APP_VERSION=${APP_VERSION:-v4}
+      - AMBIENTE=${AMBIENTE:-producao}
+      - HISTORICO_TOKEN=${HISTORICO_TOKEN:-}
+    networks: [frontend-net, app-net]
+    depends_on:
+      calculadora_api:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 192m
+    cpus: 0.50
+
+  calculadora_api:
+    <<: *padrao
+    build:
+      context: ./app
+      dockerfile: Dockerfile.api
+    image: radar-enem-calculadora:${APP_VERSION:-v4}
+    container_name: radar-enem-calculadora
+    expose: ["8001"]
+    environment:
+      - APP_VERSION=${APP_VERSION:-v4}
+      - AMBIENTE=${AMBIENTE:-producao}
+      - LATENCIA_SIMULADA=${LATENCIA_SIMULADA:-0.05}
+      # A API usa a conta de servico radar_backend, nunca o administrador do banco
+      - DATABASE_URL=postgresql://radar_backend:${RADAR_BACKEND_PASSWORD:?defina no .env}@postgres:5432/${POSTGRES_DB:-radar}
+      - REDIS_URL=redis://:${REDIS_PASSWORD:?defina no .env}@redis:6379/0
+      - CACHE_TTL=${CACHE_TTL:-300}
+      - S3_ENDPOINT=http://minio:9000
+      - S3_ACCESS_KEY=${MINIO_ROOT_USER:?defina no .env}
+      - S3_SECRET_KEY=${MINIO_ROOT_PASSWORD:?defina no .env}
+      - S3_BUCKET=${S3_BUCKET:-radar-exports}
+    networks: [app-net, backend-net]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    cpus: 1.0
+
+  postgres:
+    <<: *padrao
+    image: postgres:16-alpine
+    container_name: radar-enem-postgres
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-radar_admin}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?defina no .env}
+      - POSTGRES_DB=${POSTGRES_DB:-radar}
+      - RADAR_BACKEND_PASSWORD=${RADAR_BACKEND_PASSWORD:?defina no .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    networks: [backend-net]
+    healthcheck:
+      # -h 127.0.0.1 evita "healthy" durante o servidor temporario da inicializacao
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    mem_limit: 256m
+    cpus: 0.50
+
+  redis:
+    <<: *padrao
+    image: redis:7-alpine
+    container_name: radar-enem-redis
+    command:
+      - redis-server
+      - --save
+      - "60"
+      - "1"
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 48mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --requirepass
+      - "${REDIS_PASSWORD:?defina no .env}"
+    environment:
+      - REDISCLI_AUTH=${REDIS_PASSWORD:?defina no .env}
+    volumes:
+      - redisdata:/data
+    networks: [backend-net]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    mem_limit: 96m
+    cpus: 0.25
+
+  minio:
+    <<: *padrao
+    # minio/minio nao esta mais disponivel no Docker Hub (verificado em 30/11/2026).
+    # Imagem da Chainguard, sem root, fixada por digest.
+    image: cgr.dev/chainguard/minio@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
+    container_name: radar-enem-minio
+    # Console web desligado e nenhuma porta no host
+    command: server /data
+    environment:
+      - MINIO_BROWSER=off
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:?defina no .env}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:?defina no .env}
+    volumes:
+      - miniodata:/data
+    networks: [backend-net]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    mem_limit: 384m
+    cpus: 0.50
+
+volumes:
+  pgdata:
+    name: radar13-pgdata
+  redisdata:
+    name: radar13-redisdata
+  miniodata:
+    name: radar13-miniodata
+
+networks:
+  # So o proxy: necessaria para publicar a porta 5000
+  public-net:
+    driver: bridge
+  # proxy <-> web_app
+  frontend-net:
+    driver: bridge
+    internal: true
+  # web_app <-> calculadora_api
+  app-net:
+    driver: bridge
+    internal: true
+  # calculadora_api <-> banco, cache e arquivos
+  backend-net:
+    driver: bridge
+    internal: true

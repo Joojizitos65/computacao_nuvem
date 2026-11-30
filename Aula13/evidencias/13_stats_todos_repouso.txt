@@ -1,0 +1,12 @@
+=== Consumo de todos os containers em repouso (base FinOps) ===
+Data/hora: 2026-11-30T19:36:06-03:00
+
+$ docker stats --no-stream --format 'table {{.Name}}	{{.CPUPerc}}	{{.MemUsage}}	{{.MemPerc}}'
+NAME                     CPU %     MEM USAGE / LIMIT   MEM %
+radar-proxy              0.00%     10.3MiB / 64MiB     16.10%
+radar-enem-web           0.03%     70.71MiB / 192MiB   36.83%
+radar-enem-calculadora   0.39%     155MiB / 512MiB     30.27%
+radar-enem-postgres      0.00%     36.22MiB / 256MiB   14.15%
+radar-enem-redis         0.35%     3.547MiB / 96MiB    3.69%
+radar-enem-minio         0.04%     51.7MiB / 384MiB    13.46%
+[codigo de saida: 0]

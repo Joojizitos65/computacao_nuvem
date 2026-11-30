@@ -1,0 +1,5 @@
+=== teste_carga_obs.py (primeira rajada de 200 reqs) ===
+Data/hora: 2026-11-30T19:34:29-03:00
+Status HTTP: {200: 101, 404: 33, 422: 33, 401: 33}
+Media: 46.1 ms | p95: 99.7 ms | Max: 114.2 ms
+Rajadas de 200 repetidas enquanto o docker stats era coletado: 9

@@ -1,0 +1,120 @@
+=== Logs reais de sucesso e de erro ===
+Data/hora: 2026-11-30T19:34:29-03:00
+
+$ docker logs --tail 50 radar-enem-web
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,477 WARNING [web_app] GET /historico -> 401: Nao autorizado.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,556 WARNING [web_app] POST /exibir_nota -> 422: Informe de 1 a 10 notas entre 0 e 1000.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.0" 404 207 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.0" 404 207 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,560 WARNING [web_app] POST /exibir_nota -> 422: Informe de 1 a 10 notas entre 0 e 1000.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,561 WARNING [web_app] POST /exibir_nota -> 422: Informe de 1 a 10 notas entre 0 e 1000.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,561 WARNING [web_app] GET /historico -> 401: Nao autorizado.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,566 WARNING [web_app] GET /historico -> 401: Nao autorizado.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.0" 404 207 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,567 WARNING [web_app] POST /exibir_nota -> 422: Informe de 1 a 10 notas entre 0 e 1000.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,571 WARNING [web_app] POST /exibir_nota -> 422: Informe de 1 a 10 notas entre 0 e 1000.
+2026-11-30 22:34:29,572 WARNING [web_app] GET /historico -> 401: Nao autorizado.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.0" 404 207 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.0" 404 207 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,656 WARNING [web_app] GET /historico -> 401: Nao autorizado.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+2026-11-30 22:34:29,660 WARNING [web_app] POST /exibir_nota -> 422: Informe de 1 a 10 notas entre 0 e 1000.
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+[codigo de saida: 0]
+
+$ docker logs --tail 20 radar-proxy
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.1" 200 93 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.1" 404 207 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.1" 401 27 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.1" 422 51 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.1" 200 46 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.1" 404 207 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.1" 200 103 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.1" 200 93 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.1" 200 46 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.1" 401 27 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.1" 422 51 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.1" 404 207 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.1" 200 103 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.1" 200 46 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.1" 401 27 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.1" 200 103 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.1" 200 103 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.1" 200 93 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.1" 422 51 "-" "Python-urllib/3.12" "-"
+172.20.0.1 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.1" 200 93 "-" "Python-urllib/3.12" "-"
+[codigo de saida: 0]
+
+$ docker logs --tail 15 radar-enem-calculadora
+INFO:     172.19.0.3:41772 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41786 - "POST /api/CalculaNota HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41790 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41800 - "POST /api/CalculaNota HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41810 - "POST /api/CalculaNota HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41824 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41838 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41854 - "POST /api/CalculaNota HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41876 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41862 - "POST /api/CalculaNota HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41906 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41908 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41892 - "POST /api/CalculaNota HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41914 - "POST /api/CalculaNota HTTP/1.1" 200 OK
+INFO:     172.19.0.3:41920 - "GET /health HTTP/1.1" 200 OK
+[codigo de saida: 0]
+
+## Amostra de requisicoes com sucesso (2xx)
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET / HTTP/1.0" 200 46 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 200 93 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /health HTTP/1.0" 200 103 "-" "Python-urllib/3.12"
+
+## Amostra de requisicoes com erro (4xx/5xx)
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.0" 404 207 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.0" 404 207 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /rota-inexistente-404 HTTP/1.0" 404 207 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "GET /historico HTTP/1.0" 401 27 "-" "Python-urllib/3.12"
+172.21.0.3 - - [30/Nov/2026:22:34:29 +0000] "POST /exibir_nota HTTP/1.0" 422 51 "-" "Python-urllib/3.12"

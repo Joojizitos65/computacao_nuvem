@@ -39,14 +39,14 @@ services:
       - AMBIENTE=${AMBIENTE:-producao}
       - LATENCIA_SIMULADA=${LATENCIA_SIMULADA:-0.05}
       # Dados estruturados -> PostgreSQL
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-radar}:${POSTGRES_PASSWORD:-radar_pass}@postgres:5432/${POSTGRES_DB:-radar}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-radar}:${POSTGRES_PASSWORD:?defina no .env}@postgres:5432/${POSTGRES_DB:-radar}
       # Cache -> Redis
       - REDIS_URL=redis://redis:6379/0
       - CACHE_TTL=${CACHE_TTL:-300}
       # Object storage -> MinIO (S3-compatible)
       - S3_ENDPOINT=http://minio:9000
-      - S3_ACCESS_KEY=${MINIO_ROOT_USER:-minioadmin}
-      - S3_SECRET_KEY=${MINIO_ROOT_PASSWORD:-minioadmin123}
+      - S3_ACCESS_KEY=${MINIO_ROOT_USER:?defina no .env}
+      - S3_SECRET_KEY=${MINIO_ROOT_PASSWORD:?defina no .env}
       - S3_BUCKET=${S3_BUCKET:-radar-exports}
     networks:
       - radar_network
@@ -67,7 +67,7 @@ services:
     container_name: radar-enem-postgres
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-radar}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-radar_pass}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?defina no .env}
       - POSTGRES_DB=${POSTGRES_DB:-radar}
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -110,8 +110,8 @@ services:
       - "9000:9000"   # API S3
       - "9001:9001"   # Console web
     environment:
-      - MINIO_ROOT_USER=${MINIO_ROOT_USER:-minioadmin}
-      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-minioadmin123}
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:?defina no .env}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:?defina no .env}
     volumes:
       - miniodata:/data
     networks:
