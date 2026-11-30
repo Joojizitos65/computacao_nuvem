@@ -1,8 +1,8 @@
 # Operação Blindagem & War Room: Radar ENEM
 
-**Unidade curricular:** Computação em Nuvem (4ª fase CDIA)
-**Equipe:** João Vitor Lucas Schmidt, Lucas Jahn, Filipe e Bernardo
-**Repositório:** https://github.com/Joojizitos65/computacao_nuvem (pasta `Aula13/`)
+**Unidade curricular:** Computação em Nuvem (4ª fase CDIA)<br>
+**Equipe:** João Vitor Lucas Schmidt, Lucas Jahn, Filipe e Bernardo<br>
+**Repositório:** https://github.com/Joojizitos65/computacao_nuvem (pasta `Aula13/`)<br>
 **URL pública:** pendente (entrega final)
 
 **Ambiente de execução:** 30/11/2026, Windows 11, Docker Desktop (Engine 29.10.1, Compose
@@ -53,6 +53,10 @@ flowchart LR
 | 5432 / 6379 / 9000 | PostgreSQL / Redis / MinIO | Não | Só a API acessa |
 | 9001 / 22 | Console MinIO / SSH | Não existe | Console desligado; sem SSH |
 
+![Containers em execução: somente o proxy publica porta no host](prints/01_containers_e_portas.png)
+
+*Containers em execução: somente o proxy publica porta no host*
+
 No laboratório o tráfego é HTTP. Na publicação, o HTTPS (443) deve terminar na entrada pública.
 
 ## 2. Isolamento de dados e banco (item 2)
@@ -74,6 +78,10 @@ Teste de conexão a partir do host (127.0.0.1):
   5000  Proxy web       ABERTO (esperado)
 ```
 
+![Redes internas e teste negativo de portas](prints/02_redes_e_portas_bloqueadas.png)
+
+*Redes internas e teste negativo de portas*
+
 O computador de teste tem um PostgreSQL próprio do Windows na porta 5432. Ele foi parado
 durante o teste e religado depois, para que o resultado refletisse somente o Radar ENEM.
 
@@ -93,6 +101,18 @@ durante o teste e religado depois, para que o resultado refletisse somente o Rad
 | Regra adicional | `.gitleaks.toml` bloqueia o formato de chave AWS, inclusive a de exemplo | Regra `radar-aws-access-key-id` acionada |
 | `.env` fora do Git | `git check-ignore -v Aula13/.env` | `.gitignore:2:.env` |
 | Modelo de variáveis | `.env.example` apenas com nomes | Versionado |
+
+![Varredura do histórico sem achados, após a triagem](prints/03_gitleaks_sem_achados.png)
+
+*Varredura do histórico sem achados, após a triagem*
+
+![Commit com chave fictícia bloqueado pelo pre-commit](prints/04_commit_bloqueado.png)
+
+*Commit com chave fictícia bloqueado pelo pre-commit*
+
+![Arquivo .env ignorado pelo Git](prints/05_env_protegido.png)
+
+*Arquivo .env ignorado pelo Git*
 
 ### Triagem dos achados
 
@@ -139,6 +159,10 @@ CREATE TABLE app.invasao                ERROR: permission denied for schema app
 touch /app/teste_escrita (container)    Read-only file system
 ```
 
+![Conta radar_backend: leitura permitida, alteração e exclusão negadas](prints/06_permissoes_no_banco.png)
+
+*Conta radar_backend: leitura permitida, alteração e exclusão negadas*
+
 ### Regra de Deny explícito
 
 ```json
@@ -167,6 +191,10 @@ Rotas públicas restantes: `/`, `/health` e `POST /exibir_nota`, com entrada val
 | `GET /historico?limite=999999` com token correto | 200; o código limita a 50 (havia 3 itens na base) |
 | `GET /docs`, `/openapi.json`, `/api/historico` pelo proxy | 404 |
 | `GET /docs` e `/openapi.json` direto na calculadora | 404 |
+
+![Auditoria das rotas](prints/07_rotas_protegidas.png)
+
+*Auditoria das rotas*
 
 ### Plano de correção
 
@@ -209,6 +237,14 @@ Limitação: o corpo do `POST` é sempre o mesmo, então a rajada mede principal
 com cache. Evidências: `08_stats_repouso_e_carga.txt`, `09_resultado_carga.txt`,
 `10_tabela_metricas.md`.
 
+![Resultado da rajada de 200 requisições](prints/08_resultado_carga.png)
+
+*Resultado da rajada de 200 requisições*
+
+![Consumo em repouso e durante a rajada](prints/09_repouso_x_carga.png)
+
+*Consumo em repouso e durante a rajada*
+
 ### 5.2 Logs de sucesso e de erro (`11_logs.txt`)
 
 ```text
@@ -218,6 +254,10 @@ WARNING [web_app] POST /exibir_nota -> 422: Informe de 1 a 10 notas entre 0 e 10
 WARNING [web_app] GET /historico -> 401: Nao autorizado.
 "GET /rota-inexistente-404 HTTP/1.0" 404 207
 ```
+
+![Logs reais de requisições com sucesso e com erro](prints/10_logs_sucesso_e_erro.png)
+
+*Logs reais de requisições com sucesso e com erro*
 
 ### 5.3 Relatório do incidente (`12_incidente.txt`)
 
@@ -231,6 +271,14 @@ WARNING [web_app] GET /historico -> 401: Nao autorizado.
 | Ação de recuperação (19:35:17) | `docker network connect --alias web_app radar-enem_frontend-net radar-enem-web` |
 | Validação | `GET /health` HTTP 200; nova rajada com a mesma distribuição de status e p95 de 97,6 ms |
 | MTTR | **11 s** |
+
+![Detecção do incidente: HTTP 504 com todos os containers em execução](prints/11_incidente_deteccao.png)
+
+*Detecção do incidente: HTTP 504 com todos os containers em execução*
+
+![Health check respondendo HTTP 200 após a recuperação](prints/12_health_200.png)
+
+*Health check respondendo HTTP 200 após a recuperação*
 
 O MTTR é muito baixo porque o plantão foi automatizado; com uma pessoa seria maior.
 
@@ -301,7 +349,7 @@ Fontes: [t3.micro](https://aws.amazon.com/ec2/instance-types/t3/),
 
 | Integrante | Camada sob responsabilidade | Commits |
 |---|---|---|
-| João Vitor Lucas Schmidt | Operação e deploy | [preencher] |
+| João Vitor Lucas Schmidt | Operação e deploy | `a32e5c3`, `b84c86b` |
 | Lucas Jahn | Backend | [preencher] |
 | Filipe | Dados | [preencher] |
 | Bernardo | Observabilidade e custos | [preencher] |
