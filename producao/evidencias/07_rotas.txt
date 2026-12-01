@@ -1,0 +1,8 @@
+=== Auditoria de rotas (OWASP API1) ===
+Data/hora: 2026-11-30T20:23:32-03:00
+GET /                                            (aplicacao): HTTP 200, esperado 200 -> OK
+GET /health                                      (saude): HTTP 200, esperado 200 -> OK
+GET /_stcore/metrics                             (metricas internas bloqueadas): HTTP 404, esperado 404 -> OK
+GET /.env                                        (arquivo oculto): HTTP 404, esperado 404 -> OK
+GET /main.py                                     (codigo): HTTP 404, esperado 404 -> OK
+GET /dados/dados_2023/analytics/base.parquet     (dados): HTTP 404, esperado 404 -> OK

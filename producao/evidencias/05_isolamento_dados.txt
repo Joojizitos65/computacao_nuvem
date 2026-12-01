@@ -1,0 +1,33 @@
+=== Isolamento dos dados e do container ===
+Data/hora: 2026-11-30T20:23:30-03:00
+
+$ docker inspect --format '{{range .Mounts}}{{.Name}} -> {{.Destination}} | gravavel={{.RW}}{{end}}' radar-prod-app
+radar-prod-dados -> /app/dados | gravavel=false
+[codigo de saida: 0]
+
+$ docker exec radar-prod-app touch /app/dados/teste
+touch: cannot touch '/app/dados/teste': Read-only file system
+[codigo de saida: 1]
+
+$ docker exec radar-prod-app touch /app/teste
+touch: cannot touch '/app/teste': Read-only file system
+[codigo de saida: 1]
+
+$ docker exec radar-prod-app id
+uid=1000(appuser) gid=1000(appuser) groups=1000(appuser)
+[codigo de saida: 0]
+
+$ docker exec radar-prod-app find /app/dados -type f
+/app/dados/dados_2023/DICIONARIO_2023.json
+/app/dados/dados_2023/INSE_ESCOLAS_2023.parquet
+/app/dados/dados_2023/analytics/estatisticas_areas.parquet
+/app/dados/dados_2023/analytics/medias_uf.parquet
+/app/dados/dados_2023/analytics/base.parquet
+/app/dados/dados_2023/analytics/medias_municipio.parquet
+/app/dados/dados_2023/analytics/media_por_nivel.parquet
+/app/dados/dados_2023/INSE_MUNICIPIOS_2023.parquet
+[codigo de saida: 0]
+
+$ saida para a internet a partir do app (esperado: falhar)
+curl: (6) Could not resolve host: example.com
+[codigo de saida: 6]

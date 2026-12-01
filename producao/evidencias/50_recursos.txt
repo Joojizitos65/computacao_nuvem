@@ -1,0 +1,47 @@
+=== Recursos existentes (apenas listagem) ===
+Data/hora: 2026-11-30T20:37:32-03:00
+
+$ docker ps -a --format 'table {{.Names}}	{{.Status}}	{{.Image}}'
+NAMES                    STATUS                      IMAGE
+radar-prod-app           Up 27 seconds (healthy)     radar-enem-app:v5
+radar-prod-proxy         Up 21 minutes (healthy)     nginxinc/nginx-unprivileged:1.27-alpine
+radar-etl                Exited (0) 36 minutes ago   e3d1b3843f15
+radar-proxy              Exited (0) 52 minutes ago   nginxinc/nginx-unprivileged:1.27-alpine
+radar-enem-web           Exited (0) 52 minutes ago   radar-enem-web:v4
+radar-enem-calculadora   Exited (0) 52 minutes ago   radar-enem-calculadora:v4
+radar-enem-postgres      Exited (0) 52 minutes ago   postgres:16-alpine
+radar-enem-redis         Exited (0) 52 minutes ago   redis:7-alpine
+radar-enem-minio         Exited (0) 52 minutes ago   fdbc0d5b977a
+[codigo de saida: 0]
+
+$ docker volume ls
+DRIVER    VOLUME NAME
+local     radar13-miniodata
+local     radar13-pgdata
+local     radar13-redisdata
+local     radar-dados
+local     radar-prod-dados
+[codigo de saida: 0]
+
+$ docker image ls --format 'table {{.Repository}}	{{.Tag}}	{{.Size}}'
+REPOSITORY                    TAG           SIZE
+radar-enem-app                v5            1.11GB
+radar-enem-app                depois        1.11GB
+radar-enem-app                antes         1.11GB
+radar-enem-etl                1             483MB
+radar-enem-calculadora        v4            290MB
+radar-enem-web                v4            219MB
+cgr.dev/chainguard/minio      latest        236MB
+postgres                      16-alpine     420MB
+redis                         7-alpine      58.5MB
+zricethezav/gitleaks          latest        76.6MB
+nginxinc/nginx-unprivileged   1.27-alpine   73.7MB
+[codigo de saida: 0]
+
+$ docker system df
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          11        8         3.306GB   77.22MB (2%)
+Containers      9         2         118.8kB   102.4kB (86%)
+Local Volumes   5         5         2.958GB   0B (0%)
+Build Cache     60        0         2.446GB   960.2kB
+[codigo de saida: 0]

@@ -1,0 +1,20 @@
+=== Portas publicadas e redes ===
+Data/hora: 2026-11-30T20:23:28-03:00
+
+$ docker ps --filter name=radar-prod --format 'table {{.Names}}	{{.Status}}	{{.Ports}}'
+NAMES              STATUS                   PORTS
+radar-prod-app     Up 4 minutes (healthy)   8501/tcp
+radar-prod-proxy   Up 7 minutes (healthy)   127.0.0.1:8080->8080/tcp
+[codigo de saida: 0]
+
+$ docker network inspect radar-prod_public-net --format '{{.Name}} | Internal={{.Internal}} | containers: {{range .Containers}}{{.Name}} {{end}}'
+radar-prod_public-net | Internal=false | containers: radar-prod-proxy
+[codigo de saida: 0]
+
+$ docker network inspect radar-prod_app-net --format '{{.Name}} | Internal={{.Internal}} | containers: {{range .Containers}}{{.Name}} {{end}}'
+radar-prod_app-net | Internal=true | containers: radar-prod-app radar-prod-proxy
+[codigo de saida: 0]
+
+Teste de conexao a partir do host (127.0.0.1):
+  8501  Streamlit direto   BLOQUEADO (OK)
+  8080  Proxy              ABERTO (esperado)

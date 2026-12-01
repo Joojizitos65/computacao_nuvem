@@ -4,6 +4,8 @@
 """
 
 import logging
+import os
+import threading
 import time
 import unicodedata
 from functools import cache
@@ -34,6 +36,9 @@ class DadosIndisponiveis(Exception):
 
 log = logging.getLogger('radar')
 log.setLevel(logging.INFO)
+
+# cada cálculo copia parte da base em memória: o limite evita estourar o container sob carga
+_vagas = threading.BoundedSemaphore(int(os.getenv('RADAR_ANALISES_PARALELAS', '2')))
 
 
 # ---------------------------------------------------------------- carregamento (uma vez por processo)
@@ -202,7 +207,8 @@ def analisar(entrada: dict) -> dict:
     inicio = time.perf_counter()
     contexto = f"uf={entrada.get('uf')!r} area={entrada.get('area')!r}"
     try:
-        resultado = _analisar(entrada)
+        with _vagas:
+            resultado = _analisar(entrada)
     except ValueError as erro:
         log.warning('analise recusada %s: %s', contexto, erro)
         raise

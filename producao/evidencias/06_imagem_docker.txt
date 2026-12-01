@@ -1,0 +1,8 @@
+=== Auditoria de camadas da imagem ===
+Data/hora: 2026-11-30T20:23:31-03:00
+Config.Env: ["PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","LANG=C.UTF-8","GPG_KEY=<chave publica>","PYTHON_VERSION=3.11.18","PYTHON_SHA256=9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290","PYTHONUNBUFFERED=1","PYTHONDONTWRITEBYTECODE=1","PYTHONPATH=/app","HOME=/tmp"]
+Linhas com atribuicao de senha, segredo ou token no historico: nenhuma
+
+$ arquivos .env, .parquet ou .pem na imagem
+
+[codigo de saida: 0]

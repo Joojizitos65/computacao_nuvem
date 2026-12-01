@@ -1,0 +1,68 @@
+=== Rollback para a imagem anterior e retorno ===
+Data/hora: 2026-11-30T20:36:54-03:00
+
+### APP_VERSION=v5
+
+$ APP_VERSION=v5 docker compose up -d --no-build --wait
+time="2026-11-30T20:36:54-03:00" level=warning msg="volume \"radar-prod-dados\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+ Container radar-prod-app Running 
+ Container radar-prod-proxy Running 
+ Container radar-prod-app Waiting 
+ Container radar-prod-app Healthy 
+ Container radar-prod-app Waiting 
+ Container radar-prod-proxy Waiting 
+ Container radar-prod-app Healthy 
+ Container radar-prod-proxy Healthy
+[codigo de saida: 0]
+Tempo ate ficar saudavel: 1 s
+
+$ docker inspect --format 'imagem em execucao: {{.Config.Image}}' radar-prod-app
+imagem em execucao: radar-enem-app:v5
+[codigo de saida: 0]
+GET /health -> HTTP 200
+
+### APP_VERSION=depois
+
+$ APP_VERSION=depois docker compose up -d --no-build --wait
+time="2026-11-30T20:36:55-03:00" level=warning msg="volume \"radar-prod-dados\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+ Container radar-prod-proxy Running 
+ Container radar-prod-app Recreate 
+ Container radar-prod-app Recreated 
+ Container radar-prod-app Starting 
+ Container radar-prod-app Started 
+ Container radar-prod-app Waiting 
+ Container radar-prod-app Healthy 
+ Container radar-prod-proxy Waiting 
+ Container radar-prod-app Waiting 
+ Container radar-prod-app Healthy 
+ Container radar-prod-proxy Healthy
+[codigo de saida: 0]
+Tempo ate ficar saudavel: 8 s
+
+$ docker inspect --format 'imagem em execucao: {{.Config.Image}}' radar-prod-app
+imagem em execucao: radar-enem-app:depois
+[codigo de saida: 0]
+GET /health -> HTTP 200
+
+### APP_VERSION=v5
+
+$ APP_VERSION=v5 docker compose up -d --no-build --wait
+time="2026-11-30T20:37:03-03:00" level=warning msg="volume \"radar-prod-dados\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+ Container radar-prod-proxy Running 
+ Container radar-prod-app Recreate 
+ Container radar-prod-app Recreated 
+ Container radar-prod-app Starting 
+ Container radar-prod-app Started 
+ Container radar-prod-app Waiting 
+ Container radar-prod-app Healthy 
+ Container radar-prod-app Waiting 
+ Container radar-prod-proxy Waiting 
+ Container radar-prod-app Healthy 
+ Container radar-prod-proxy Healthy
+[codigo de saida: 0]
+Tempo ate ficar saudavel: 7 s
+
+$ docker inspect --format 'imagem em execucao: {{.Config.Image}}' radar-prod-app
+imagem em execucao: radar-enem-app:v5
+[codigo de saida: 0]
+GET /health -> HTTP 200

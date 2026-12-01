@@ -1,0 +1,39 @@
+=== Backup e restauracao dos dados ===
+Data/hora: 2026-11-30T20:36:40-03:00
+
+$ python producao/dados.py empacotar
+sha256:bd03d7ec551567e3fc3c5e8b9b0254e460e4b96b337bdb38cf29d84b5ac1ea1d
+C:\Users\João\orca\computacao_nuvem\producao\pacote\radar-dados-2023.tar.gz: 39.9 MB
+sha256 c181601b68af5d1220689a742d3b8e2fa8655823869216ab897122664a27ce34
+[codigo de saida: 0]
+
+$ python producao/dados.py carregar radar-teste-restauracao
+sha256:f8870edbb84731d0289bdf4c9e73644d24cf511cef83c102937d5b33e4a5544c
+/destino:
+dados_2023
+
+/destino/dados_2023:
+DICIONARIO_2023.json
+INSE_ESCOLAS_2023.parquet
+INSE_MUNICIPIOS_2023.parquet
+analytics
+
+/destino/dados_2023/analytics:
+base.parquet
+estatisticas_areas.parquet
+media_por_nivel.parquet
+medias_municipio.parquet
+medias_uf.parquet
+Volume radar-teste-restauracao restaurado e verificado.
+[codigo de saida: 0]
+Tempo de restauracao: 3 s
+
+radar-prod-dados: linhas=2836806 resultados=[(73.1, 1072421, 'Nível V'), (75.1, 1129387, 'Nível V'), (65.1, 568472, 'Nível III')]
+
+radar-teste-restauracao: linhas=2836806 resultados=[(73.1, 1072421, 'Nível V'), (75.1, 1129387, 'Nível V'), (65.1, 568472, 'Nível III')]
+
+Restauracao equivalente a producao: SIM
+
+$ docker volume rm radar-teste-restauracao  (volume criado so para o teste)
+radar-teste-restauracao
+[codigo de saida: 0]

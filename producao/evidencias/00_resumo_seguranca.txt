@@ -1,0 +1,9 @@
+=== Resumo: seguranca ===
+Data/hora: 2026-11-30T20:23:32-03:00
+[OK] gitleaks no historico (nenhum vazamento pelas regras)
+[OK] pre-commit (commit bloqueado pelo gitleaks)
+[OK] .env ignorado e nao versionado
+[OK] somente o proxy acessivel
+[OK] dados somente leitura, sem root, sem saida, sem microdados
+[OK] sem segredos na imagem
+[OK] rotas internas bloqueadas

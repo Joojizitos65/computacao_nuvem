@@ -1,0 +1,32 @@
+=== Carga no calculo: 60 analises, 4 em paralelo ===
+Data/hora: 2026-11-30T20:35:03-03:00
+$ python /bench/carga_analises.py (limites iguais aos do app: 1,5 CPU e 1280 MiB)
+
+## docker stats durante a carga (8 amostras)
+radar-carga-analises   100.13%   498.4MiB / 1.25GiB   690B / 84B
+radar-carga-analises   146.54%   379.4MiB / 1.25GiB   1.17kB / 126B
+radar-carga-analises   146.56%   384.8MiB / 1.25GiB   1.17kB / 126B
+radar-carga-analises   145.46%   400.4MiB / 1.25GiB   1.17kB / 126B
+radar-carga-analises   145.74%   359MiB / 1.25GiB    1.17kB / 126B
+radar-carga-analises   148.00%   401MiB / 1.25GiB    1.17kB / 126B
+radar-carga-analises   146.98%   359.4MiB / 1.25GiB   1.17kB / 126B
+radar-carga-analises   143.27%   445.9MiB / 1.25GiB   1.17kB / 126B
+
+## Logs de sucesso (amostra)
+2026-11-30 23:35:06,154 INFO analise ok uf='Paraíba' area='Redação' duracao_ms=988
+2026-11-30 23:35:06,157 INFO analise ok uf='Pernambuco' area='Ciências Humanas' duracao_ms=991
+2026-11-30 23:35:06,571 INFO analise ok uf='Bahia' area='Redação' duracao_ms=1404
+2026-11-30 23:35:06,649 INFO analise ok uf='Pará' area='Ciências da Natureza' duracao_ms=1483
+2026-11-30 23:35:06,985 INFO analise ok uf='Minas Gerais' area='Redação' duracao_ms=829
+2026-11-30 23:35:07,117 INFO analise ok uf='Acre' area='Ciências da Natureza' duracao_ms=933
+2026-11-30 23:35:07,428 INFO analise ok uf='Distrito Federal' area='Redação' duracao_ms=856
+2026-11-30 23:35:07,686 INFO analise ok uf='Espírito Santo' area='Matemática' duracao_ms=700
+
+## Logs de erro
+2026-11-30 23:35:07,122 WARNING analise recusada uf='Mato Grosso' area='Redação': Município 'Municipio Inexistente' não encontrado.
+2026-11-30 23:35:10,592 WARNING analise recusada uf='Goiás' area='Redação': Município 'Municipio Inexistente' não encontrado.
+2026-11-30 23:35:13,819 WARNING analise recusada uf='Distrito Federal' area='Ciências da Natureza': Município 'Municipio Inexistente' não encontrado.
+2026-11-30 23:35:17,981 WARNING analise recusada uf='Paraíba' area='Redação': Município 'Municipio Inexistente' não encontrado.
+
+RESUMO {"analises": 60, "paralelas": 4, "sucesso": 56, "recusadas": 4, "duracao_total_s": 14.72, "analises_por_segundo": 4.1, "media_ms": 993, "p95_ms": 1483, "max_ms": 1509, "pico_memoria_mib": 1047}
+[codigo de saida: 0]

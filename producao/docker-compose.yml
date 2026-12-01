@@ -45,8 +45,11 @@ services:
     container_name: radar-prod-app
     expose: ["8501"]
     environment:
-      # 1 = usa a camada analytics (melhoria do item 11); 0 = calculo original
+      # 1 = usa a camada analytics (melhoria do item 11). 0 = calculo original, que exige os
+      # microdados no volume e mais memoria: serve para comparacao, nao para producao.
       - RADAR_ANALYTICS=${RADAR_ANALYTICS:-1}
+      # calculos simultaneos: mais que isso aguarda a vez, sem estourar a memoria
+      - RADAR_ANALISES_PARALELAS=${RADAR_ANALISES_PARALELAS:-2}
     volumes:
       - dados:/app/dados:ro
     networks: [app-net]
@@ -57,6 +60,7 @@ volumes:
   # Preenchido por producao/dados.py (apenas camada analytics, INSE e dicionario)
   dados:
     name: radar-prod-dados
+    external: true
 
 networks:
   public-net:

@@ -4,7 +4,8 @@
                                        raw -> processed -> analytics no volume radar-dados
   python producao/dados.py empacotar   gera producao/pacote/radar-dados-2023.tar.gz
                                        (so o que o app precisa; e tambem o backup dos dados)
-  python producao/dados.py carregar    restaura o pacote no volume de producao radar-prod-dados
+  python producao/dados.py carregar [volume]
+                                       restaura o pacote (padrao: radar-prod-dados)
 """
 import hashlib
 import subprocess
@@ -43,21 +44,22 @@ def empacotar():
     print(f"{PACOTE / ARQUIVO}: {len(conteudo) / 1024 / 1024:.1f} MB\nsha256 {soma}")
 
 
-def carregar():
+def carregar(volume="radar-prod-dados"):
     arquivo = PACOTE / ARQUIVO
     esperado = (PACOTE / f"{ARQUIVO}.sha256").read_text(encoding="ascii").split()[0]
     obtido = hashlib.sha256(arquivo.read_bytes()).hexdigest()
     if obtido != esperado:
         sys.exit(f"Pacote corrompido: sha256 {obtido} diferente do esperado {esperado}")
     docker("build", "-q", "-t", IMAGEM_UTIL, str(RAIZ / "producao" / "etl"))
-    docker("run", "--rm", "-v", "radar-prod-dados:/destino", "-v", f"{PACOTE}:/pacote:ro", IMAGEM_UTIL,
+    docker("run", "--rm", "-v", f"{volume}:/destino", "-v", f"{PACOTE}:/pacote:ro", IMAGEM_UTIL,
            "sh", "-c", f"tar -xzf /pacote/{ARQUIVO} -C /tmp && rm -rf /destino/* "
                        "&& cp -r /tmp/dados/. /destino/ && ls -R /destino")
-    print("Volume radar-prod-dados restaurado e verificado.")
+    print(f"Volume {volume} restaurado e verificado.")
 
 
 if __name__ == "__main__":
     comandos = {"preparar": preparar, "empacotar": empacotar, "carregar": carregar}
-    if len(sys.argv) != 2 or sys.argv[1] not in comandos:
+    args = sys.argv[1:]
+    if not args or args[0] not in comandos or len(args) > (2 if args[0] == "carregar" else 1):
         sys.exit(__doc__)
-    comandos[sys.argv[1]]()
+    comandos[args[0]](*args[1:])

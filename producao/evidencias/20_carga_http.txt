@@ -1,0 +1,35 @@
+=== Rajada HTTP: 200 requisicoes / 10 threads ===
+Data/hora: 2026-11-30T20:34:55-03:00
+
+## Repouso
+
+$ docker stats --no-stream --format 'table {{.Name}}	{{.CPUPerc}}	{{.MemUsage}}	{{.NetIO}}' radar-prod-proxy radar-prod-app
+NAME               CPU %     MEM USAGE / LIMIT    NET I/O
+radar-prod-proxy   0.00%     14.64MiB / 64MiB     26.4MB / 28.6MB
+radar-prod-app     0.35%     51.55MiB / 1.25GiB   872B / 126B
+[codigo de saida: 0]
+
+## Durante a rajada
+
+$ docker stats --no-stream --format 'table {{.Name}}	{{.CPUPerc}}	{{.MemUsage}}	{{.NetIO}}' radar-prod-proxy radar-prod-app
+NAME               CPU %     MEM USAGE / LIMIT    NET I/O
+radar-prod-proxy   26.43%    16.79MiB / 64MiB     29.8MB / 32.3MB
+radar-prod-app     72.21%    52.03MiB / 1.25GiB   550kB / 2.69MB
+[codigo de saida: 0]
+
+$ docker stats --no-stream --format 'table {{.Name}}	{{.CPUPerc}}	{{.MemUsage}}	{{.NetIO}}' radar-prod-proxy radar-prod-app
+NAME               CPU %     MEM USAGE / LIMIT    NET I/O
+radar-prod-proxy   26.14%    16.08MiB / 64MiB     33MB / 35.8MB
+radar-prod-app     54.28%    52.52MiB / 1.25GiB   1.06MB / 5.25MB
+[codigo de saida: 0]
+
+$ docker stats --no-stream --format 'table {{.Name}}	{{.CPUPerc}}	{{.MemUsage}}	{{.NetIO}}' radar-prod-proxy radar-prod-app
+NAME               CPU %     MEM USAGE / LIMIT    NET I/O
+radar-prod-proxy   25.34%    16.22MiB / 64MiB     36.8MB / 40MB
+radar-prod-app     70.02%    52.92MiB / 1.25GiB   1.68MB / 8.32MB
+[codigo de saida: 0]
+
+Primeira rajada:
+Status HTTP: {200: 120, 404: 80}
+Media: 15.8 ms | p95: 59.5 ms | Max: 154.6 ms
+Rajadas repetidas durante a coleta: 21
