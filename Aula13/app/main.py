@@ -38,10 +38,26 @@ LATENCIA_SIMULADA = float(os.getenv("LATENCIA_SIMULADA", "0.05"))
 
 # Postgres (dados estruturados)
 DATABASE_URL = os.getenv("DATABASE_URL", "")  # ex: postgresql://user:pass@postgres:5432/radar
+# Cria schemas e tabelas na subida, so para bancos gerenciados que nascem vazios (Render).
+# Localmente quem cria e o db/01-init.sh, junto com a conta radar_backend.
+INIT_DB = os.getenv("INIT_DB", "false").lower() == "true"
+DDL_INICIAL = """
+CREATE SCHEMA IF NOT EXISTS analytics;
+CREATE SCHEMA IF NOT EXISTS app;
+CREATE TABLE IF NOT EXISTS analytics.estatisticas_area (
+    area TEXT PRIMARY KEY, media NUMERIC(6,2) NOT NULL, desvio NUMERIC(6,2) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS app.resultados (
+    id UUID PRIMARY KEY, notas JSONB NOT NULL, nota_corte NUMERIC(6,2) NOT NULL,
+    versao TEXT NOT NULL, criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+"""
 
 # Redis (cache)
 REDIS_URL = os.getenv("REDIS_URL", "")        # ex: redis://redis:6379/0
 CACHE_TTL = int(os.getenv("CACHE_TTL", "300"))
+# Chave liga/desliga do cache (usada no experimento de desempenho, itens 10 a 12)
+CACHE_ATIVO = os.getenv("CACHE_ATIVO", "true").lower() == "true"
 
 # MinIO / S3 (object storage)
 S3_ENDPOINT = os.getenv("S3_ENDPOINT", "")    # ex: http://minio:9000
@@ -70,6 +86,9 @@ def init_postgres():
         conn = _pg_pool.getconn()
         try:
             with conn.cursor() as cur:
+                if INIT_DB:
+                    cur.execute(DDL_INICIAL)
+                    conn.commit()
                 cur.execute("SELECT 1 FROM app.resultados LIMIT 1")
             conn.rollback()
         finally:
@@ -83,6 +102,9 @@ def init_postgres():
 def init_redis():
     global _redis
     if not REDIS_URL:
+        return
+    if not CACHE_ATIVO:
+        log.info("[storage] Cache desligado por CACHE_ATIVO=false.")
         return
     try:
         import redis

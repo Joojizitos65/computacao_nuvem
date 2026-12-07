@@ -1,0 +1,18 @@
+=== Experimento de desempenho em POST /exibir_nota (3 cenarios) ===
+Data/hora: 2026-12-04T23:46:44-03:00
+Carga: 200 requisicoes, 10 threads, 20 conjuntos de notas distintos; 1 rodada de aquecimento descartada + 3 medidas por cenario; Redis esvaziado antes de cada rodada.
+
+## ANTES (sem cache, web 0,5 CPU)
+Rodada 1: media 109.0 ms | p95 160.8 ms | max 181.5 ms | 89.7 req/s | erros 0 | origem cache 0% | CPU pico web 39.0% api 61.7%
+Rodada 2: media 115.9 ms | p95 180.0 ms | max 336.0 ms | 83.5 req/s | erros 0 | origem cache 0% | CPU pico web 31.8% api 48.3%
+Rodada 3: media 123.7 ms | p95 185.9 ms | max 230.4 ms | 78.7 req/s | erros 0 | origem cache 0% | CPU pico web 32.7% api 47.7%
+
+## CACHE (web 0,5 CPU)
+Rodada 1: media 107.3 ms | p95 187.8 ms | max 207.5 ms | 92.5 req/s | erros 0 | origem cache 90% | CPU pico web 50.9% api 26.3%
+Rodada 2: media 109.1 ms | p95 189.1 ms | max 204.2 ms | 89.2 req/s | erros 0 | origem cache 90% | CPU pico web 51.8% api 27.8%
+Rodada 3: media 116.0 ms | p95 212.7 ms | max 285.6 ms | 85.6 req/s | erros 0 | origem cache 90% | CPU pico web 51.2% api 30.2%
+
+## CACHE + CPU (web 1,0 CPU)
+Rodada 1: media 62.9 ms | p95 126.7 ms | max 226.3 ms | 152.6 req/s | erros 0 | origem cache 90% | CPU pico web 51.1% api 28.6%
+Rodada 2: media 64.3 ms | p95 203.4 ms | max 288.9 ms | 154.1 req/s | erros 0 | origem cache 90% | CPU pico web 51.0% api 41.1%
+Rodada 3: media 45.6 ms | p95 120.3 ms | max 174.1 ms | 216.9 req/s | erros 0 | origem cache 90% | CPU pico web 17.6% api 10.2%

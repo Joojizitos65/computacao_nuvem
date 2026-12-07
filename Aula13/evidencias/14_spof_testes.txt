@@ -1,0 +1,38 @@
+=== Teste de falha por componente (item 8) ===
+Data/hora: 2026-12-06T20:47:37-03:00
+
+## Redis (cache) (radar-enem-redis)
+Esperado: /health 200; calculo continua, sem cache
+$ docker stop radar-enem-redis -> codigo 0
+GET /health          -> HTTP 200: '{"ambiente":"producao","dependencia_calculadora":"ok","servico":"web_app","status":"ok","versao":"v4"}\n'
+POST /exibir_nota    -> HTTP 200: '{"mensagem":"Sua nota de corte e: 567.66","origem":"calculo","persistencia":{"id":"b83a1394-e032-47d1-b565-49b6baab9c5c","object_storage":true,"postgres":true},"versao":"v4"}\n'
+Recuperacao: /health voltou a 200 em 0.0 s
+
+## PostgreSQL (radar-enem-postgres)
+Esperado: /health 200; calculo continua, historico nao grava
+$ docker stop radar-enem-postgres -> codigo 0
+GET /health          -> HTTP 200: '{"ambiente":"producao","dependencia_calculadora":"ok","servico":"web_app","status":"ok","versao":"v4"}\n'
+POST /exibir_nota    -> HTTP 200: '{"mensagem":"Sua nota de corte e: 551.52","origem":"calculo","persistencia":{"id":"89d072c1-fe95-4040-8d4a-ba2e7bba1e0a","object_storage":true,"postgres":false},"versao":"v4"}\n'
+Recuperacao: /health voltou a 200 em 0.0 s
+
+## calculadora_api (radar-enem-calculadora)
+Esperado: /health 503 (dependencia_calculadora: indisponivel)
+$ docker stop radar-enem-calculadora -> codigo 0
+GET /health          -> HTTP 503: '{"ambiente":"producao","dependencia_calculadora":"indisponivel","servico":"web_app","status":"degradado","versao":"v4"}\n'
+POST /exibir_nota    -> HTTP 503: '{"erro":"Calculadora temporariamente indisponivel."}\n'
+Recuperacao: /health voltou a 200 em 4.0 s
+
+## web_app (radar-enem-web)
+Esperado: /health 502 ou 504 pelo proxy
+$ docker stop radar-enem-web -> codigo 0
+GET /health          -> HTTP 502: '<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+POST /exibir_nota    -> HTTP 502: '<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+Recuperacao: /health voltou a 200 em 2.0 s
+
+## Resumo
+| Componente parado | /health / calculo | Tempo para voltar |
+|---|---|---|
+| Redis (cache) | 200 / 200 | 0.0 s |
+| PostgreSQL | 200 / 200 | 0.0 s |
+| calculadora_api | 503 / 503 | 4.0 s |
+| web_app | 502 / 502 | 2.0 s |

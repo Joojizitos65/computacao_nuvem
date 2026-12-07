@@ -10,3 +10,6 @@ __pycache__/
 
 # Estado do exercicio de caos
 .caos_estado.json
+
+# Copias de seguranca do banco (contem dados)
+backups/

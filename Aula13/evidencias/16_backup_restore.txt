@@ -1,0 +1,39 @@
+=== Backup e restauracao do PostgreSQL (item 17) ===
+Data/hora: 2026-12-06T20:35:01-03:00
+
+## 1. Dados de teste
+Linhas em app.resultados: 1620
+
+## 2. Congelando a escrita (calculadora_api parada)
+
+$ docker stop radar-enem-calculadora
+radar-enem-calculadora
+[codigo de saida: 0]
+Linhas antes do backup: 1620
+
+## 3. Backup
+pg_dump -> codigo 0; arquivo radar-20261206-203504.dump; 53309 bytes
+Dump legivel (pg_restore -l lista a tabela resultados): SIM
+
+## 4. Simulando a perda de dados
+Linhas depois do DELETE: 0
+
+## 5. Restauracao
+pg_restore -> codigo 0
+Linhas depois da restauracao: 1620
+RESULTADO: OK, contagem recuperada (1620 antes do backup, 1620 depois do restore)
+Tempo da perda ate a restauracao: 0.5 s
+
+## 6. Privilegios da conta radar_backend apos o restore
+INSERT  -> t (esperado t) OK
+SELECT  -> t (esperado t) OK
+DELETE  -> f (esperado f) OK
+UPDATE  -> f (esperado f) OK
+
+## 7. Religando a API
+
+$ docker start radar-enem-calculadora
+radar-enem-calculadora
+[codigo de saida: 0]
+/health voltou a 200 em 4.1 s
+Dump guardado em /home/shy/Documentos/computacao_nuvem/backups/radar-20261206-203504.dump
