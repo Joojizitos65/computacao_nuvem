@@ -4,7 +4,7 @@ Itens 13 e 14 do checklist: serviço de hospedagem, variáveis de ambiente, proc
 justificativa da escolha. O ambiente local (`docker-compose.yml`) continua sendo a arquitetura
 de referência com seis containers; este documento descreve a versão publicada.
 
-**URL pública:** `[PENDENTE: colar a URL https://....onrender.com depois do deploy]`
+**URL pública:** https://radar-enem-onfz.onrender.com (health check: `/health`)
 
 ## 1. Por que o Render
 
@@ -107,8 +107,31 @@ Se o serviço estiver dormindo, a primeira chamada demora cerca de 1 minuto.
 **Teste externo (exigido pelo checklist):** abra a URL e o `/health` no navegador do celular,
 com dados móveis (fora da sua rede local).
 
-Capturas para o PDF: painel do Render com os três serviços ativos, o navegador acessando a
-aplicação, e a saída do `curl` do `/health`.
+Na resposta do cálculo, `"object_storage":false` é esperado: o MinIO não existe no Render.
+
+![Painel do Render com banco, cache e aplicação ativos (plano gratuito, Oregon)](prints/18_render_painel.png)
+
+*Painel do Render com banco, cache e aplicação ativos (plano gratuito, Oregon)*
+
+![Health check da aplicação publicada, no navegador](prints/18_render_health_navegador.jpg)
+
+*Health check da aplicação publicada, no navegador*
+
+![Teste externo: health check aberto no celular com dados móveis (5G)](prints/18_render_celular.jpg)
+
+*Teste externo: health check aberto no celular com dados móveis (5G), fora da rede local*
+
+![Aplicação publicada respondendo na raiz](prints/18_render_raiz_navegador.jpg)
+
+*Aplicação publicada respondendo na raiz*
+
+![curl no health check e no cálculo, com persistência no Postgres](prints/18_render_curl.png)
+
+*`curl` no health check (HTTP 200) e no cálculo, com `postgres: true`*
+
+![Logs do serviço: conexão com PostgreSQL e Redis e requisições atendidas](prints/18_render_logs.png)
+
+*Logs do serviço: conexão com PostgreSQL e Redis e requisições atendidas*
 
 ## 6. Atualização e rollback
 
