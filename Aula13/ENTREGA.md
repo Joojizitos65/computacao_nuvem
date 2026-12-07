@@ -7,12 +7,12 @@
 
 ## Equipe e contribuição individual
 
-| Integrante | Camada sob responsabilidade | Commits |
-|---|---|---|
-| João Vitor Lucas Schmidt | Operação e deploy | [preencher com os hashes] |
-| Lucas Jahn | Backend | [preencher com os hashes] |
-| Filipe | Dados | [preencher com os hashes] |
-| Bernardo | Observabilidade e custos | [preencher com os hashes] |
+| Integrante | Camada sob responsabilidade |
+|---|---|
+| João Vitor Lucas Schmidt | Operação e deploy |
+| Lucas Jahn | Backend |
+| Filipe | Dados |
+| Bernardo | Observabilidade e custos |
 
 ## Sumário dos 18 itens
 
@@ -67,21 +67,8 @@ Na versão publicada no Render, a única entrada é o HTTPS da borda do Render; 
 ## Item 2. Isolamento de dados e banco
 
 As redes `frontend-net`, `app-net` e `backend-net` são `internal`; o teste de portas, feito a
-partir do host, confirma que banco, cache, arquivos e API não são acessíveis:
-
-```text
-radar-enem_public-net   | Internal=false | radar-proxy
-radar-enem_frontend-net | Internal=true  | radar-proxy radar-enem-web
-radar-enem_app-net      | Internal=true  | radar-enem-web radar-enem-calculadora
-radar-enem_backend-net  | Internal=true  | radar-enem-postgres radar-enem-redis radar-enem-minio radar-enem-calculadora
-
-  5432  PostgreSQL      BLOQUEADO (OK)
-  6379  Redis           BLOQUEADO (OK)
-  9000  MinIO API       BLOQUEADO (OK)
-  9001  MinIO console   BLOQUEADO (OK)
-  8001  Calculadora     BLOQUEADO (OK)
-  5000  Proxy web       ABERTO (esperado)
-```
+partir do host, confirma que PostgreSQL (5432), Redis (6379), MinIO (9000 e 9001) e a API (8001)
+estão `BLOQUEADO`, e só o proxy (5000) está aberto:
 
 ![Redes internas e teste negativo de portas](prints/02_redes_e_portas_bloqueadas.png)
 
@@ -104,10 +91,6 @@ Proxy, web e API também rodam com sistema de arquivos somente leitura, `cap_dro
 
 *Varredura do histórico sem achados, após a triagem*
 
-![Commit com chave fictícia bloqueado pelo pre-commit](prints/04_commit_bloqueado.png)
-
-*Commit com chave fictícia bloqueado pelo pre-commit*
-
 ![Arquivo .env ignorado pelo Git](prints/05_env_protegido.png)
 
 *Arquivo .env ignorado pelo Git*
@@ -125,25 +108,12 @@ histórico antigo do repositório.
 | SRE / FinOps (leitura) | Bernardo | Métricas, logs, painel de custos | Somente leitura e alertas | Deploy, segredos, escrita em dados | Observar não exige alterar |
 | App Service Account `radar_backend` | Serviço | Schemas `analytics` e `app` | `SELECT` em `analytics`; `SELECT` e `INSERT` em `app.resultados` | `UPDATE`, `DELETE`, `DROP`, DDL e escrita em disco do container | O `INSERT` é a única escrita: grava o histórico de cálculos |
 
-A conta de serviço está implementada em `db/01-init.sh` e foi testada:
-
-```text
-SELECT em analytics.estatisticas_area   PERMITIDO
-SELECT em app.resultados                PERMITIDO
-DELETE FROM app.resultados              ERROR: permission denied for table resultados
-UPDATE app.resultados                   ERROR: permission denied for table resultados
-DROP TABLE app.resultados               ERROR: must be owner of table resultados
-CREATE TABLE app.invasao                ERROR: permission denied for schema app
-touch /app/teste_escrita (container)    Read-only file system
-```
+A conta de serviço está implementada em `db/01-init.sh`; o teste abaixo mostra `SELECT` permitido
+e `UPDATE`, `DELETE`, `DROP` e DDL negados.
 
 ![Conta radar_backend: leitura permitida, alteração e exclusão negadas](prints/06_permissoes_no_banco.png)
 
 *Conta radar_backend: leitura permitida, alteração e exclusão negadas*
-
-![Auditoria das rotas: /historico exige token, documentação da API desligada](prints/07_rotas_protegidas.png)
-
-*Auditoria das rotas: `/historico` exige token, documentação da API desligada*
 
 **Plano de correção das pendências da auditoria:**
 
@@ -165,6 +135,7 @@ Repouso × rajada de 200 requisições com 10 threads:
 | CPU web_app | 0,02% | 50,85% | Chegou ao limite de 0,5 CPU: provável gargalo |
 | CPU proxy / calculadora / banco | 0,00 / 0,39 / 0,00% | 15,82 / 15,68 / 7,15% | Folga; banco quase ocioso por causa do cache |
 | Memória web_app | 67,19 / 192 MiB | 71,15 / 192 MiB | Estável |
+| Rede (NET I/O do proxy, acumulado) | 25 kB / 26,6 kB | 1,98 MB / 2,33 MB | Cresce com o volume de requisições |
 | Latência média / p95 | n/a | 46,1 ms / 99,7 ms | Máxima de 114,2 ms |
 | HTTP 2xx / 4xx / 5xx | n/a | 101 / 99 / 0 | Os 4xx são os provocados (401, 404, 422) |
 
@@ -176,15 +147,7 @@ Repouso × rajada de 200 requisições com 10 threads:
 
 *Consumo em repouso e durante a rajada*
 
-**Logs de sucesso e de erro:**
-
-```text
-"POST /exibir_nota HTTP/1.0" 200 93
-"GET /health HTTP/1.0" 200 103
-WARNING [web_app] POST /exibir_nota -> 422: Informe de 1 a 10 notas entre 0 e 1000.
-WARNING [web_app] GET /historico -> 401: Nao autorizado.
-"GET /rota-inexistente-404 HTTP/1.0" 404 207
-```
+**Logs de sucesso (200) e de erro (422, 401 e 404):**
 
 ![Logs reais de requisições com sucesso e com erro](prints/10_logs_sucesso_e_erro.png)
 
@@ -204,9 +167,6 @@ WARNING [web_app] GET /historico -> 401: Nao autorizado.
 
 *Detecção do incidente: HTTP 504 com todos os containers em execução*
 
-![Health check respondendo HTTP 200 após a recuperação](prints/12_health_200.png)
-
-*Health check respondendo HTTP 200 após a recuperação*
 
 ## Item 6. Alerta operacional
 
@@ -290,12 +250,8 @@ flowchart LR
 
 *Teste de falha por componente e tabela de resumo*
 
-| Componente parado | `/health` | Cálculo |
-|---|---|---|
-| Redis | 200 | 200, sem cache |
-| PostgreSQL | 200 | 200, `postgres: false` |
-| `calculadora_api` | 503 | 503 |
-| `web_app` | 502 | 502 |
+Resultado: Redis parado, `/health` 200 e cálculo 200 sem cache; PostgreSQL parado, 200 e 200 com
+`postgres: false`; `calculadora_api` parada, 503 e 503; `web_app` parado, 502 e 502.
 
 ## Item 9. Consulta representativa definida
 
@@ -365,10 +321,6 @@ Processo: um `git push` na branch conectada dispara o build da imagem
 repositório): `DATABASE_URL`, `REDIS_URL`, `HISTORICO_TOKEN`, `INIT_DB`, `AMBIENTE` e
 `APP_VERSION`. Passo a passo completo em `DEPLOY.md`.
 
-![Painel do Render com banco, cache e aplicação ativos](prints/18_render_painel.png)
-
-*Painel do Render com banco, cache e aplicação ativos (plano gratuito, Oregon)*
-
 ![Health check da aplicação publicada, no navegador](prints/18_render_health_navegador.jpg)
 
 *Health check da aplicação publicada, no navegador*
@@ -381,9 +333,6 @@ repositório): `DATABASE_URL`, `REDIS_URL`, `HISTORICO_TOKEN`, `INIT_DB`, `AMBIE
 
 *`curl` no health check (HTTP 200) e no cálculo, com `postgres: true`*
 
-![Logs do serviço](prints/18_render_logs.png)
-
-*Logs do serviço: conexão com PostgreSQL e Redis e requisições atendidas*
 
 ## Item 14. Arquitetura final e justificativa de serviços
 
@@ -418,6 +367,28 @@ instância tem 512 MB de memória e CPU compartilhada.
 
 ## Item 15. Armazenamento, camadas de dados, volumetria e retenção
 
+```mermaid
+flowchart LR
+    I[("Microdados do ENEM<br/>(fonte externa)")] -.->|"ingestão (fora do escopo)"| RAW
+    subgraph PLAN["Planejado"]
+        RAW["raw<br/>arquivos originais, imutáveis"]
+        PROC["processed<br/>dados limpos, formato colunar"]
+    end
+    RAW -.-> PROC
+    PROC -.->|"carga"| AN
+    subgraph IMPL["Implementado (PostgreSQL)"]
+        AN["analytics<br/>estatisticas_area"]
+        APP["app<br/>resultados"]
+    end
+    API["calculadora_api"] -->|"SELECT"| AN
+    API -->|"INSERT"| APP
+    API -->|"cache"| R[("Redis")]
+    API -->|"exporta JSON"| M[("MinIO<br/>bucket radar-exports")]
+```
+
+Linha tracejada: ainda não existe no projeto. O pipeline de ETL e a análise estatística estão
+fora do escopo da avaliação.
+
 | Camada | Estado | Conteúdo | Serviço de armazenamento | Acesso |
 |---|---|---|---|---|
 | `raw` | Planejada | Arquivos originais dos microdados | Bucket de objetos com versionamento | Eng. de Dados: leitura e escrita |
@@ -442,9 +413,16 @@ senhas), comandos de inicialização, health check, consulta de logs, monitorame
 expostas, atualização e rollback, backup e recuperação, e o passo a passo de "o que fazer quando
 cair".
 
-![Os seis containers em execução e saudáveis](prints/13_stack_saudavel.png)
+Comandos principais (executados na raiz do repositório):
 
-*Os seis containers em execução e saudáveis; só o proxy publica porta no host*
+```bash
+docker compose -f Aula13/docker-compose.yml up -d --build   # subir
+docker compose -f Aula13/docker-compose.yml ps              # estado: todos "healthy"
+curl -i http://127.0.0.1:5000/health                        # health check: 200 = ok
+docker logs --tail 50 radar-enem-web                        # logs
+docker stats --no-stream                                    # CPU, memória e rede
+APP_VERSION=v4 docker compose -f Aula13/docker-compose.yml up -d --no-build   # rollback
+```
 
 **Atualização e rollback testados** (versão `v5` e volta para `v4`):
 
