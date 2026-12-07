@@ -7,13 +7,12 @@
 
 ## Equipe e contribuição individual
 
-| Integrante | Camada sob responsabilidade | Commits |
-|---|---|---|
-| João Vitor Lucas Schmidt | Operação e deploy | [preencher com os hashes] |
-| Lucas Jahn | Backend | [preencher com os hashes] |
-| Filipe | Dados | [preencher com os hashes] |
-| Bernardo | Observabilidade e custos | [preencher com os hashes] |
-
+| Integrante | Camada sob responsabilidade |
+|---|---|
+| João Vitor Lucas Schmidt | Operação e deploy Z
+| Lucas Jahn | Backend |
+| Filipe | Dados |
+| Bernardo | Observabilidade e custos |
 ## Sumário dos 18 itens
 
 | Bloco | Itens | Seção |
